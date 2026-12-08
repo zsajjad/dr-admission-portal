@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import { FAMILY_REPORT_READ } from '@/domains/families/permissions';
+import { REMINDERS_READ } from '@/domains/reminders/permissions';
 import { TRAININGS_READ } from '@/domains/trainings/permissions';
 
 import { Permission } from '@/providers/service/app.schemas';
@@ -74,6 +75,12 @@ export const MODULE_REGISTRY = {
     href: routes.families.listing,
     icon: 'families',
     permissions: FAMILY_REPORT_READ,
+  },
+  reminders: {
+    title: <FormattedMessage {...messages.reminders} />,
+    href: routes.reminders.returning,
+    icon: 'reminders',
+    permissions: REMINDERS_READ,
   },
   studentMerge: {
     title: <FormattedMessage {...messages.studentMerge} />,

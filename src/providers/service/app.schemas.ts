@@ -509,6 +509,7 @@ export const Permission = {
   reportschat: 'reports.chat',
   familiesread: 'families.read',
   familiesmanage: 'families.manage',
+  familiesremind: 'families.remind',
 } as const;
 
 export interface PermissionDefinition {
@@ -2018,6 +2019,8 @@ export const ReturningStudentState = {
 export interface ReturningStudentCandidate {
   /** Opaque reference to send back with the answer. Expires in 30 minutes. */
   ref: string;
+  /** Seconds until `ref` expires */
+  refExpiresInSeconds: number;
   /** First name with initials, e.g. "Fatima Z." */
   displayName: string;
   gender: Gender;
@@ -2072,7 +2075,7 @@ export interface ReturningStudentPrefill {
   suggestedSchoolClass: string | null;
   /** vanRequired: same as transportMode === VAN */
   vanRequired?: boolean;
-  /** How the student got to class last time. Absent when it was never asked (older admissions that did not take the van). It may no longer be allowed this year (new class or area); the create route checks. */
+  /** How the student got to class last time. Absent when it was never asked (older admissions that did not take the van), and when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked. The area’s van may still have changed; the create route checks. */
   transportMode?: TransportMode;
   /** isMarried */
   isMarried?: boolean;
@@ -2087,6 +2090,8 @@ export interface PublicReturningVerifyResult {
   attemptsLeft: number;
   /** Send with the registration. Present only when verified; expires in 60 minutes. */
   returningToken?: string;
+  /** Seconds until `returningToken` expires. Present only when verified. */
+  tokenExpiresInSeconds?: number;
   /** Present only when verified */
   prefill?: ReturningStudentPrefill;
 }
@@ -5413,6 +5418,11 @@ export interface RequestFamilyOtpResponseDto {
   expiresInSeconds: number;
   /** Last two digits of the number the code went to. The full number is never returned. */
   sentToLast2: string;
+  /**
+   * The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.
+   * @nullable
+   */
+  whatsappNumber: string | null;
 }
 
 export interface VerifyFamilyOtpDto {
@@ -5445,6 +5455,11 @@ export interface StartFamilyInboundResponseDto {
   waLink: string;
   /** Seconds until the code expires */
   expiresInSeconds: number;
+  /**
+   * The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.
+   * @nullable
+   */
+  whatsappNumber: string | null;
 }
 
 export interface PollFamilyInboundDto {
@@ -5610,6 +5625,153 @@ export interface TestAnnouncementTemplateResponseDto {
   results: TestSendResult[];
   /** Resolved variables that were sent */
   resolvedVariables: TestAnnouncementTemplateResponseDtoResolvedVariables;
+}
+
+export type FamilyReminderStage = (typeof FamilyReminderStage)[keyof typeof FamilyReminderStage];
+
+export const FamilyReminderStage = {
+  SIGNED_IN: 'SIGNED_IN',
+  CODE_REQUESTED: 'CODE_REQUESTED',
+  RETURNING: 'RETURNING',
+} as const;
+
+/**
+ * Why a reminder cannot go now; absent when it can
+ */
+export type FamilyReminderBlock = (typeof FamilyReminderBlock)[keyof typeof FamilyReminderBlock];
+
+export const FamilyReminderBlock = {
+  OPTED_OUT: 'OPTED_OUT',
+  TOO_SOON: 'TOO_SOON',
+  LIMIT_REACHED: 'LIMIT_REACHED',
+} as const;
+
+export interface FamilyReminderCandidateEntity {
+  /** The mobile number as its last 10 digits, e.g. 3001234567 */
+  phone: string;
+  stage: FamilyReminderStage;
+  /** First sign-in or code request in the period */
+  firstSeenAt: string;
+  /** Last time the number was seen on the website */
+  lastSeenAt: string;
+  /** Students on record with this number as phone or WhatsApp (0: a new family) */
+  studentsOnRecord: number;
+  /** Reminders delivered to Meta for this session */
+  remindersSent: number;
+  lastRemindedAt?: string;
+  /** Replied STOP */
+  optedOut: boolean;
+  /** Why a reminder cannot go now; absent when it can */
+  block?: FamilyReminderBlock;
+  /** When the next reminder may go; absent when none may */
+  nextReminderAt?: string;
+}
+
+export interface ListFamilyRemindersResponseDto {
+  /** Total number of records */
+  count: number;
+  data: FamilyReminderCandidateEntity[];
+  sessionId: string;
+  /** A reminder template is set, so reminders can be sent */
+  canSend: boolean;
+}
+
+/**
+ * As the admission counter shows it
+ */
+export type ReturningStudentEntityBand = (typeof ReturningStudentEntityBand)[keyof typeof ReturningStudentEntityBand];
+
+export const ReturningStudentEntityBand = {
+  GREEN: 'GREEN',
+  AMBER: 'AMBER',
+  RED: 'RED',
+  NO_RECORD: 'NO_RECORD',
+} as const;
+
+export interface ReturningStudentEntity {
+  /** The surviving record when the student was merged */
+  studentId: string;
+  grNumber: string;
+  name: string;
+  gender: Gender;
+  /** Age in this session by core's rule */
+  age: number;
+  /** Last session's branch code */
+  branchCode: string;
+  /** Last session's class level code */
+  classLevelCode: string;
+  /** As the admission counter shows it */
+  band: ReturningStudentEntityBand;
+  result?: FinalResultStatus;
+  /** Final total as a percentage */
+  scorePct?: number;
+  attendancePct?: number;
+  branchRank?: number;
+  rankedOf?: number;
+  /** The family number reminders go to (last 10 digits); absent when the record has no usable mobile */
+  phone?: string;
+  /** Reminders delivered to Meta for this session, to the family's number */
+  remindersSent: number;
+  lastRemindedAt?: string;
+  optedOut: boolean;
+  block?: FamilyReminderBlock;
+  nextReminderAt?: string;
+}
+
+export interface ListReturningStudentsResponseDto {
+  /** Total number of records */
+  count: number;
+  data: ReturningStudentEntity[];
+  sessionId: string;
+  fromSessionId: string;
+  fromSessionName: string;
+  /** A reminder template is set, so reminders can be sent */
+  canSend: boolean;
+}
+
+export type FamilyReminderAudience = (typeof FamilyReminderAudience)[keyof typeof FamilyReminderAudience];
+
+export const FamilyReminderAudience = {
+  WEBSITE: 'WEBSITE',
+  RETURNING: 'RETURNING',
+} as const;
+
+export interface SendFamilyRemindersDto {
+  /** Default: the current session (the newest active one) */
+  sessionId?: string;
+  /** Only numbers not seen on the website for at least this many hours */
+  idleHours?: number;
+  /** Only sign-ins and code requests from the last this many days */
+  sinceDays?: number;
+  audience?: FamilyReminderAudience;
+  /** RETURNING only: the session they studied in. Default: the newest session created before this one */
+  fromSessionId?: string;
+  /** Numbers from the list, as their last 10 digits; at most 500. Each is checked again before sending. */
+  phones: string[];
+}
+
+export interface FamilyReminderSendSkipped {
+  /** Has an admission now, or was never seen in the period */
+  NOT_LISTED: number;
+  OPTED_OUT: number;
+  TOO_SOON: number;
+  LIMIT_REACHED: number;
+}
+
+export interface FamilyReminderSendResult {
+  /** Numbers given */
+  requested: number;
+  /** Accepted by Meta */
+  sent: number;
+  /** Refused by Meta (blocked, not on WhatsApp, limits) */
+  failed: number;
+  skipped: FamilyReminderSendSkipped;
+}
+
+export interface SendFamilyRemindersResponseDto {
+  /** Message of the action */
+  message: string;
+  data: FamilyReminderSendResult;
 }
 
 export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole];
@@ -8606,9 +8768,106 @@ export interface FeeDeskAdmissionSummary {
   feePaid: boolean;
 }
 
+export type CounterDocumentMark = (typeof CounterDocumentMark)[keyof typeof CounterDocumentMark];
+
+export const CounterDocumentMark = {
+  VERIFIED: 'VERIFIED',
+  PENDING: 'PENDING',
+  STOP: 'STOP',
+} as const;
+
+export interface CounterCardDocument {
+  mark: CounterDocumentMark;
+  status: AdmissionStatus;
+}
+
+/**
+ * GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission
+ */
+export type CounterBand = (typeof CounterBand)[keyof typeof CounterBand];
+
+export const CounterBand = {
+  GREEN: 'GREEN',
+  AMBER: 'AMBER',
+  RED: 'RED',
+  NO_RECORD: 'NO_RECORD',
+  NEW: 'NEW',
+} as const;
+
+export interface CounterCardAttendance {
+  present: number;
+  /**
+   * The session's class days; null when unknown
+   * @nullable
+   */
+  total?: number | null;
+}
+
+export interface CounterCardLastYear {
+  /** GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission */
+  band: CounterBand;
+  /**
+   * Null for NEW
+   * @nullable
+   */
+  sessionName?: string | null;
+  /** @nullable */
+  classLevelCode?: string | null;
+  /**
+   * The final result's total as a percentage of its maxTotal
+   * @nullable
+   */
+  scorePct?: number | null;
+  result?: FinalResultStatus | null;
+  /** @nullable */
+  attendance?: CounterCardAttendance | null;
+  /** @nullable */
+  attendancePct?: number | null;
+}
+
 export interface FeeDeskClassLevel {
   code: string;
   name: string;
+}
+
+export interface CounterCardBranch {
+  code: string;
+  name: string;
+}
+
+export interface CounterCardThisYear {
+  /** The sector: Tiflan, Muhibaan or Nasiran */
+  sector: ClassLevelGroup;
+  classLevel: FeeDeskClassLevel;
+  branch: CounterCardBranch;
+  /**
+   * Only when the student is placed
+   * @nullable
+   */
+  sectionName?: string | null;
+  /** Null when nobody was asked */
+  transportMode?: TransportMode | null;
+  /**
+   * Who collects the student; only with PARENT_PICKUP
+   * @nullable
+   */
+  pickupPersonName?: string | null;
+  feePaid: boolean;
+  /** Tiflan 3 and 4: mothers must attend the parent-teacher meeting */
+  mothersMeeting: boolean;
+  interviewRequired: boolean;
+}
+
+export interface FeeDeskCounterCard {
+  admissionId: string;
+  /** The current GR, also when an old GR was scanned */
+  grNumber: string;
+  /** The scanned GR is an old one (an alias of this student) */
+  scannedOldGr: boolean;
+  firstName: string;
+  document: CounterCardDocument;
+  lastYear: CounterCardLastYear;
+  thisYear: CounterCardThisYear;
 }
 
 export type FeeDeskDocumentKind = (typeof FeeDeskDocumentKind)[keyof typeof FeeDeskDocumentKind];
@@ -8782,6 +9041,257 @@ export interface ReviewStaffSyncItemsResponseDto {
   updated: number;
   /** Items already in that state */
   unchanged: number;
+}
+
+export interface FamilyClassRef {
+  code: string;
+  name: string;
+  group: ClassLevelGroup;
+}
+
+export type FamilyChildState = (typeof FamilyChildState)[keyof typeof FamilyChildState];
+
+export const FamilyChildState = {
+  CAN_ENROL: 'CAN_ENROL',
+  ALREADY_REGISTERED: 'ALREADY_REGISTERED',
+  NEEDS_OFFICE: 'NEEDS_OFFICE',
+  OVER_AGE: 'OVER_AGE',
+} as const;
+
+export interface FamilyChildAdmission {
+  id: string;
+  grNumber: string;
+  status: AdmissionStatus;
+}
+
+export interface FamilyChildPrefill {
+  /** @nullable */
+  branchId: string | null;
+  /**
+   * Null when the area is closed
+   * @nullable
+   */
+  areaId: string | null;
+  /**
+   * Null for a child added by a GR and birth-date check (not on this number or in its household)
+   * @nullable
+   */
+  address: string | null;
+  /** @nullable */
+  schoolId: string | null;
+  /** @nullable */
+  schoolName: string | null;
+  /** @nullable */
+  schoolClass: string | null;
+  /**
+   * Last school class plus one, e.g. "Class 7"
+   * @nullable
+   */
+  suggestedSchoolClass: string | null;
+  /** Last time’s answer. Null when never asked, or when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked. */
+  transportMode: TransportMode | null;
+  /**
+   * Null for a child added by a GR and birth-date check (not on this number or in its household)
+   * @nullable
+   */
+  pickupPersonName: string | null;
+  /** @nullable */
+  isMarried: boolean | null;
+  /** @nullable */
+  isWorking: boolean | null;
+}
+
+export interface FamilyChild {
+  /** Signed and opaque; valid for this parent session */
+  ref: string;
+  /** Given name only, e.g. "Fatima" or "Muhammad Ali" */
+  firstName: string;
+  gender: Gender;
+  /** @nullable */
+  lastClassName: string | null;
+  /**
+   * e.g. "DR1447"; null for a 2025 record
+   * @nullable
+   */
+  lastSessionName: string | null;
+  /**
+   * This session’s class from the birth date; null for OVER_AGE and NEEDS_OFFICE
+   * @nullable
+   */
+  nextClass: FamilyClassRef | null;
+  state: FamilyChildState;
+  /** Present when ALREADY_REGISTERED */
+  admission?: FamilyChildAdmission;
+  /** Opaque; children with the same key share an address */
+  addressKey: string;
+  prefill: FamilyChildPrefill;
+}
+
+export interface ListFamilyChildrenResponseDto {
+  /** Total number of records */
+  count: number;
+  /** Last two digits of the verified number */
+  phoneLast2: string;
+  data: FamilyChild[];
+}
+
+export interface ClaimFamilyChildDto {
+  /** returningToken from the GR and birth-date check (POST /public/admissions/returning/verify) */
+  returningToken: string;
+}
+
+export interface FamilyReturningChildDto {
+  /** A school from GET /public/schools */
+  schoolId?: string;
+  /** What the family typed, or the picked school’s name */
+  schoolName?: string;
+  schoolClass?: string;
+  /** How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE). */
+  transportMode: TransportMode;
+  /**
+   * Who collects the child. Accepted only with PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
+  /** Asked of Nasiran students */
+  isMarried?: boolean;
+  /** Asked of Nasiran students */
+  isWorking?: boolean;
+  /** The child’s ref from GET /children or the claim */
+  ref: string;
+  branchId: string;
+  areaId: string;
+  address: string;
+}
+
+export interface FamilyNewChildDto {
+  /** A school from GET /public/schools */
+  schoolId?: string;
+  /** What the family typed, or the picked school’s name */
+  schoolName?: string;
+  schoolClass?: string;
+  /** How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE). */
+  transportMode: TransportMode;
+  /**
+   * Who collects the child. Accepted only with PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
+  /** Asked of Nasiran students */
+  isMarried?: boolean;
+  /** Asked of Nasiran students */
+  isWorking?: boolean;
+  /** The website’s own key for this child, echoed back in its result */
+  clientKey: string;
+  /** Full name */
+  name: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  gender: Gender;
+  /** B-form or CNIC number */
+  identityNumber?: string;
+  /** The uploaded identity document (POST /public/assets/identity-proof) */
+  identityProofAssetId: string;
+  /** ref of the brother or sister this child lives with */
+  siblingRef?: string;
+  /** Required without siblingRef */
+  fatherName?: string;
+  /** Required without siblingRef */
+  branchId?: string;
+  /** Required without siblingRef */
+  areaId?: string;
+  /** Required without siblingRef */
+  address?: string;
+}
+
+export interface CreateFamilyAdmissionsDto {
+  /** The session the family is registering for */
+  sessionId: string;
+  /** One per batch the parent submits. Sending the same key again (a retry) returns the first answer and saves nothing twice. Kept 24 hours. */
+  idempotencyKey: string;
+  /** @maxItems 100 */
+  children: FamilyReturningChildDto[];
+  /** @maxItems 100 */
+  newChildren: FamilyNewChildDto[];
+}
+
+export type FamilyAdmissionOutcome = (typeof FamilyAdmissionOutcome)[keyof typeof FamilyAdmissionOutcome];
+
+export const FamilyAdmissionOutcome = {
+  CREATED: 'CREATED',
+  EXISTING: 'EXISTING',
+  FAILED: 'FAILED',
+} as const;
+
+/**
+ * Why the child was not saved; present with FAILED only
+ */
+export type FamilyAdmissionFailure = (typeof FamilyAdmissionFailure)[keyof typeof FamilyAdmissionFailure];
+
+export const FamilyAdmissionFailure = {
+  UNDER_AGE: 'UNDER_AGE',
+  OVER_AGE: 'OVER_AGE',
+  VAN_NOT_AVAILABLE: 'VAN_NOT_AVAILABLE',
+  PICKUP_NOT_AVAILABLE: 'PICKUP_NOT_AVAILABLE',
+  AREA_CLOSED: 'AREA_CLOSED',
+  NEEDS_OFFICE: 'NEEDS_OFFICE',
+  INVALID: 'INVALID',
+  TRY_AGAIN: 'TRY_AGAIN',
+} as const;
+
+export interface FamilyAdmissionResult {
+  /** The returning child’s ref, as sent */
+  ref?: string;
+  /** The new child’s clientKey, as sent */
+  clientKey?: string;
+  outcome: FamilyAdmissionOutcome;
+  /** Why the child was not saved; present with FAILED only */
+  code?: FamilyAdmissionFailure;
+  /** @nullable */
+  admissionId: string | null;
+  /** @nullable */
+  grNumber: string | null;
+  /**
+   * Given name only
+   * @nullable
+   */
+  firstName: string | null;
+  gender: Gender | null;
+  /** @nullable */
+  classLevel: FamilyClassRef | null;
+  /** @nullable */
+  branchId: string | null;
+  status: AdmissionStatus | null;
+}
+
+export interface CreateFamilyAdmissionsResponseDto {
+  /** One per child: `children` first, then `newChildren` */
+  results: FamilyAdmissionResult[];
+}
+
+export interface FamilyAdmissionBranch {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface FamilyAdmission {
+  admissionId: string;
+  grNumber: string;
+  /** Given name only */
+  firstName: string;
+  gender: Gender;
+  classLevel: FamilyClassRef;
+  branch: FamilyAdmissionBranch;
+  status: AdmissionStatus;
+  isFeePaid: boolean;
+  transportMode: TransportMode | null;
+}
+
+export interface ListFamilyAdmissionsResponseDto {
+  /** Last two digits of the verified number */
+  phoneLast2: string;
+  data: FamilyAdmission[];
 }
 
 export interface AskReportChatDto {
@@ -10053,6 +10563,72 @@ export type AnnouncementWebhookControllerVerifyParams = {
   'hub.verify_token': string;
   'hub.challenge': string;
 };
+
+export type FamilyRemindersControllerFindAllParams = {
+  /** Number of records to skip */
+  skip?: number;
+  /** Number of records to take */
+  take?: number;
+  /** Sort direction */
+  sortOrder?: FamilyRemindersControllerFindAllSortOrder;
+  /** Include deactivated records */
+  includeInActive?: boolean;
+  /** Default: the current session (the newest active one) */
+  sessionId?: string;
+  idleHours?: number;
+  sinceDays?: number;
+  stage?: FamilyReminderStage;
+  /** Only numbers a reminder can go to now */
+  onlyRemindable?: boolean;
+  sortBy?: FamilyRemindersControllerFindAllSortBy;
+};
+
+export type FamilyRemindersControllerFindAllSortOrder =
+  (typeof FamilyRemindersControllerFindAllSortOrder)[keyof typeof FamilyRemindersControllerFindAllSortOrder];
+
+export const FamilyRemindersControllerFindAllSortOrder = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+export type FamilyRemindersControllerFindAllSortBy =
+  (typeof FamilyRemindersControllerFindAllSortBy)[keyof typeof FamilyRemindersControllerFindAllSortBy];
+
+export const FamilyRemindersControllerFindAllSortBy = {
+  lastSeenAt: 'lastSeenAt',
+  firstSeenAt: 'firstSeenAt',
+} as const;
+
+export type FamilyRemindersControllerReturningParams = {
+  /** Number of records to skip */
+  skip?: number;
+  /** Number of records to take */
+  take?: number;
+  /** Sort direction */
+  sortOrder?: FamilyRemindersControllerReturningSortOrder;
+  /** Include deactivated records */
+  includeInActive?: boolean;
+  /** Default: the current session */
+  sessionId?: string;
+  /** Default: the newest session created before `sessionId` */
+  fromSessionId?: string;
+  /** Last session's bands, comma-separated (GREEN, AMBER, RED, NO_RECORD). Default: GREEN */
+  bands?: string;
+  /** Only students ranked this or better in their branch and class */
+  maxBranchRank?: number;
+  /** Only last session's branch */
+  branchId?: string;
+  /** Only families a reminder can go to now */
+  onlyRemindable?: boolean;
+};
+
+export type FamilyRemindersControllerReturningSortOrder =
+  (typeof FamilyRemindersControllerReturningSortOrder)[keyof typeof FamilyRemindersControllerReturningSortOrder];
+
+export const FamilyRemindersControllerReturningSortOrder = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
 
 export type StaffUserControllerFindAllParams = {
   /** Number of records to skip */

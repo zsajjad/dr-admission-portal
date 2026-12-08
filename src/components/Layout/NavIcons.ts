@@ -12,6 +12,8 @@ import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import BadgeRoundedIcon from '@mui/icons-material/BadgeRounded';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
+import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import ClassOutlinedIcon from '@mui/icons-material/ClassOutlined';
 import ClassRoundedIcon from '@mui/icons-material/ClassRounded';
 import FamilyRestroomOutlinedIcon from '@mui/icons-material/FamilyRestroomOutlined';
@@ -79,6 +81,10 @@ export const navIcons: Record<string, { filled: MuiIcon; outlined: MuiIcon }> = 
   families: {
     filled: FamilyRestroomRoundedIcon,
     outlined: FamilyRestroomOutlinedIcon,
+  },
+  reminders: {
+    filled: CampaignRoundedIcon,
+    outlined: CampaignOutlinedIcon,
   },
   studentMerge: {
     filled: JoinInnerRoundedIcon,

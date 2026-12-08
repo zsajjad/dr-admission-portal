@@ -12340,6 +12340,344 @@
         ]
       }
     },
+    "/admin/family-reminders": {
+      "get": {
+        "description": "Idle at least idleHours (default 24), seen in the last sinceDays (default 60). Each row says whether a reminder can go now (block, nextReminderAt). 404 NO_SESSION, SESSION_NOT_FOUND.",
+        "operationId": "FamilyRemindersController_findAll",
+        "parameters": [
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to take",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "includeInActive",
+            "required": false,
+            "in": "query",
+            "description": "Include deactivated records",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sessionId",
+            "required": false,
+            "in": "query",
+            "description": "Default: the current session (the newest active one)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idleHours",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 24,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sinceDays",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 60,
+              "type": "number"
+            }
+          },
+          {
+            "name": "stage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/FamilyReminderStage"
+            }
+          },
+          {
+            "name": "onlyRemindable",
+            "required": false,
+            "in": "query",
+            "description": "Only numbers a reminder can go to now",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "lastSeenAt",
+              "type": "string",
+              "enum": [
+                "lastSeenAt",
+                "firstSeenAt"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListFamilyRemindersResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: families.remind or families.read or families.manage"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          }
+        ],
+        "summary": "Numbers that signed in or asked for a code on the website and have no admission in the session",
+        "tags": [
+          "Family Reminders"
+        ],
+        "x-permissions": [
+          "families.remind",
+          "families.read",
+          "families.manage"
+        ]
+      }
+    },
+    "/admin/family-reminders/returning": {
+      "get": {
+        "description": "By default only GREEN (passed with 75% or more, as the admission counter's band) and young enough for a class this session. bands, maxBranchRank and branchId narrow it. Each row carries the family number's reminder state. 404 NO_SESSION, SESSION_NOT_FOUND, FROM_SESSION_NOT_FOUND.",
+        "operationId": "FamilyRemindersController_returning",
+        "parameters": [
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to take",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "includeInActive",
+            "required": false,
+            "in": "query",
+            "description": "Include deactivated records",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sessionId",
+            "required": false,
+            "in": "query",
+            "description": "Default: the current session",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromSessionId",
+            "required": false,
+            "in": "query",
+            "description": "Default: the newest session created before `sessionId`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bands",
+            "required": false,
+            "in": "query",
+            "description": "Last session's bands, comma-separated (GREEN, AMBER, RED, NO_RECORD). Default: GREEN",
+            "schema": {
+              "example": "GREEN,AMBER",
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxBranchRank",
+            "required": false,
+            "in": "query",
+            "description": "Only students ranked this or better in their branch and class",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "description": "Only last session's branch",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "onlyRemindable",
+            "required": false,
+            "in": "query",
+            "description": "Only families a reminder can go to now",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReturningStudentsResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: families.remind or families.read or families.manage"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          }
+        ],
+        "summary": "Last session's students not yet admitted in this one, best first",
+        "tags": [
+          "Family Reminders"
+        ],
+        "x-permissions": [
+          "families.remind",
+          "families.read",
+          "families.manage"
+        ]
+      }
+    },
+    "/admin/family-reminders/send": {
+      "post": {
+        "description": "Each number is checked again: still listed, not opted out, at least 48 hours since its last reminder, at most 3 per session. 400 REMINDER_TEMPLATE_NOT_SET.",
+        "operationId": "FamilyRemindersController_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFamilyRemindersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendFamilyRemindersResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: families.remind"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          }
+        ],
+        "summary": "Send the reminder template, with a personal sign-in link, to numbers from one of the lists (audience)",
+        "tags": [
+          "Family Reminders"
+        ],
+        "x-permissions": [
+          "families.remind"
+        ]
+      }
+    },
     "/staff-user": {
       "post": {
         "operationId": "StaffUserController_create",
@@ -18943,6 +19281,64 @@
         ]
       }
     },
+    "/staff/fee-desk/counter-card": {
+      "get": {
+        "operationId": "StaffFeeDeskController_counterCard",
+        "parameters": [
+          {
+            "name": "gr",
+            "required": true,
+            "in": "query",
+            "description": "A GR, current or old, as read from the slip's or last year's card's QR code (the app sends the plain GR)",
+            "schema": {
+              "example": "9221-0-12-000123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The admission counter's scan view: this session's admission for a GR (old GRs included), with last year's band and score. Judgment information for the screen only, never printed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDeskCounterCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a GR number"
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED, or NO_BRANCH when no branch is assigned\n\n`code`: ROLE_REQUIRED (needs FEE_DESK)"
+          },
+          "404": {
+            "description": "No admission for this GR in your branches this session"
+          },
+          "429": {
+            "description": "More than 60 scans a minute"
+          }
+        },
+        "security": [
+          {
+            "staff-jwt": []
+          },
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          }
+        ],
+        "tags": [
+          "Staff App: Fee Desk"
+        ]
+      }
+    },
     "/staff/fee-desk/admissions/{id}": {
       "get": {
         "operationId": "StaffFeeDeskController_detail",
@@ -19097,7 +19493,7 @@
             "description": "`code`: ROLE_REQUIRED, or NO_BRANCH when no branch is assigned\n\n`code`: ROLE_REQUIRED (needs FEE_DESK)"
           },
           "409": {
-            "description": "`code`: STALE, with the current `updatedAt`"
+            "description": "`code`: STALE, with the current `updatedAt`; or FINALIZED for a confirmed or merged admission (changed only in the portal)"
           }
         },
         "security": [
@@ -19440,6 +19836,250 @@
         ],
         "x-permissions": [
           "staff.review"
+        ]
+      }
+    },
+    "/public/family/children": {
+      "get": {
+        "description": "Children whose phone or alternate phone is the verified number, confirmed members of their households (not for a representative’s number), and children claimed in this session. First names only. Error codes: ADMISSIONS_CLOSED, NOT_FOUND (session), SESSION_INVALID, RATE_LIMITED.",
+        "operationId": "PublicFamilyController_children",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "query",
+            "description": "The session the family is registering for",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Children to skip",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-family-session",
+            "in": "header",
+            "description": "The parent’s session token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListFamilyChildrenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_INVALID: no live parent session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "The children a verified parent may enrol",
+        "tags": [
+          "Public Family"
+        ]
+      }
+    },
+    "/public/family/children/claim": {
+      "post": {
+        "description": "Takes the returningToken from POST /public/admissions/returning/verify and adds that child to this session’s list. Error codes: INVALID (token not valid), SESSION_INVALID, RATE_LIMITED.",
+        "operationId": "PublicFamilyController_claim",
+        "parameters": [
+          {
+            "name": "x-family-session",
+            "in": "header",
+            "description": "The parent’s session token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimFamilyChildDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyChild"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_INVALID: no live parent session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Add a child checked by GR and birth date",
+        "tags": [
+          "Public Family"
+        ]
+      }
+    },
+    "/public/family/admissions": {
+      "post": {
+        "description": "Each child is saved on its own: one result per child (children, then newChildren), with CREATED, EXISTING or FAILED and a code. The same idempotencyKey again returns the first answer. Error codes: ADMISSIONS_CLOSED, NOT_FOUND (session), IN_PROGRESS (the same key is still being saved), SESSION_INVALID, RATE_LIMITED.",
+        "operationId": "PublicFamilyController_createAdmissions",
+        "parameters": [
+          {
+            "name": "x-family-session",
+            "in": "header",
+            "description": "The parent’s session token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFamilyAdmissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFamilyAdmissionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_INVALID: no live parent session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Enrol the family in one batch",
+        "tags": [
+          "Public Family"
+        ]
+      },
+      "get": {
+        "description": "Works after admissions close. Error codes: NOT_FOUND (session), SESSION_INVALID, RATE_LIMITED.",
+        "operationId": "PublicFamilyController_admissions",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "query",
+            "description": "The session to list",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-family-session",
+            "in": "header",
+            "description": "The parent’s session token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListFamilyAdmissionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_INVALID: no live parent session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "The family’s admissions this session (“My admissions”)",
+        "tags": [
+          "Public Family"
         ]
       }
     },
@@ -21181,7 +21821,8 @@
           "trainings.payouts",
           "reports.chat",
           "families.read",
-          "families.manage"
+          "families.manage",
+          "families.remind"
         ]
       },
       "PermissionDefinition": {
@@ -25184,6 +25825,11 @@
             "type": "string",
             "description": "Opaque reference to send back with the answer. Expires in 30 minutes."
           },
+          "refExpiresInSeconds": {
+            "type": "number",
+            "description": "Seconds until `ref` expires",
+            "example": 1800
+          },
           "displayName": {
             "type": "string",
             "description": "First name with initials, e.g. \"Fatima Z.\""
@@ -25216,6 +25862,7 @@
         },
         "required": [
           "ref",
+          "refExpiresInSeconds",
           "displayName",
           "gender",
           "state",
@@ -25323,7 +25970,7 @@
             "description": "vanRequired: same as transportMode === VAN"
           },
           "transportMode": {
-            "description": "How the student got to class last time. Absent when it was never asked (older admissions that did not take the van). It may no longer be allowed this year (new class or area); the create route checks.",
+            "description": "How the student got to class last time. Absent when it was never asked (older admissions that did not take the van), and when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked. The area’s van may still have changed; the create route checks.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -25361,6 +26008,11 @@
           "returningToken": {
             "type": "string",
             "description": "Send with the registration. Present only when verified; expires in 60 minutes."
+          },
+          "tokenExpiresInSeconds": {
+            "type": "number",
+            "description": "Seconds until `returningToken` expires. Present only when verified.",
+            "example": 3600
           },
           "prefill": {
             "description": "Present only when verified",
@@ -34505,12 +35157,19 @@
             "type": "string",
             "description": "Last two digits of the number the code went to. The full number is never returned.",
             "example": "67"
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "description": "The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.",
+            "nullable": true,
+            "example": "923001234567"
           }
         },
         "required": [
           "challengeId",
           "expiresInSeconds",
-          "sentToLast2"
+          "sentToLast2",
+          "whatsappNumber"
         ]
       },
       "VerifyFamilyOtpDto": {
@@ -34584,13 +35243,20 @@
             "type": "number",
             "description": "Seconds until the code expires",
             "example": 600
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "description": "The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.",
+            "nullable": true,
+            "example": "923001234567"
           }
         },
         "required": [
           "challengeId",
           "code",
           "waLink",
-          "expiresInSeconds"
+          "expiresInSeconds",
+          "whatsappNumber"
         ]
       },
       "PollFamilyInboundDto": {
@@ -34977,6 +35643,367 @@
           "message",
           "results",
           "resolvedVariables"
+        ]
+      },
+      "FamilyReminderStage": {
+        "type": "string",
+        "enum": [
+          "SIGNED_IN",
+          "CODE_REQUESTED",
+          "RETURNING"
+        ]
+      },
+      "FamilyReminderBlock": {
+        "type": "string",
+        "enum": [
+          "OPTED_OUT",
+          "TOO_SOON",
+          "LIMIT_REACHED"
+        ],
+        "description": "Why a reminder cannot go now; absent when it can"
+      },
+      "FamilyReminderCandidateEntity": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "The mobile number as its last 10 digits, e.g. 3001234567"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyReminderStage"
+              }
+            ]
+          },
+          "firstSeenAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "First sign-in or code request in the period"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Last time the number was seen on the website"
+          },
+          "studentsOnRecord": {
+            "type": "number",
+            "description": "Students on record with this number as phone or WhatsApp (0: a new family)"
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Reminders delivered to Meta for this session"
+          },
+          "lastRemindedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "optedOut": {
+            "type": "boolean",
+            "description": "Replied STOP"
+          },
+          "block": {
+            "description": "Why a reminder cannot go now; absent when it can",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyReminderBlock"
+              }
+            ]
+          },
+          "nextReminderAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the next reminder may go; absent when none may"
+          }
+        },
+        "required": [
+          "phone",
+          "stage",
+          "firstSeenAt",
+          "lastSeenAt",
+          "studentsOnRecord",
+          "remindersSent",
+          "optedOut"
+        ]
+      },
+      "ListFamilyRemindersResponseDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total number of records"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyReminderCandidateEntity"
+            }
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "canSend": {
+            "type": "boolean",
+            "description": "A reminder template is set, so reminders can be sent"
+          }
+        },
+        "required": [
+          "count",
+          "data",
+          "sessionId",
+          "canSend"
+        ]
+      },
+      "ReturningStudentEntity": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "description": "The surviving record when the student was merged"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "age": {
+            "type": "number",
+            "description": "Age in this session by core's rule"
+          },
+          "branchCode": {
+            "type": "string",
+            "description": "Last session's branch code"
+          },
+          "classLevelCode": {
+            "type": "string",
+            "description": "Last session's class level code"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "AMBER",
+              "RED",
+              "NO_RECORD"
+            ],
+            "description": "As the admission counter shows it"
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalResultStatus"
+              }
+            ]
+          },
+          "scorePct": {
+            "type": "number",
+            "description": "Final total as a percentage"
+          },
+          "attendancePct": {
+            "type": "number"
+          },
+          "branchRank": {
+            "type": "number"
+          },
+          "rankedOf": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string",
+            "description": "The family number reminders go to (last 10 digits); absent when the record has no usable mobile"
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Reminders delivered to Meta for this session, to the family's number"
+          },
+          "lastRemindedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "optedOut": {
+            "type": "boolean"
+          },
+          "block": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyReminderBlock"
+              }
+            ]
+          },
+          "nextReminderAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "grNumber",
+          "name",
+          "gender",
+          "age",
+          "branchCode",
+          "classLevelCode",
+          "band",
+          "remindersSent",
+          "optedOut"
+        ]
+      },
+      "ListReturningStudentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total number of records"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturningStudentEntity"
+            }
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "fromSessionId": {
+            "type": "string"
+          },
+          "fromSessionName": {
+            "type": "string"
+          },
+          "canSend": {
+            "type": "boolean",
+            "description": "A reminder template is set, so reminders can be sent"
+          }
+        },
+        "required": [
+          "count",
+          "data",
+          "sessionId",
+          "fromSessionId",
+          "fromSessionName",
+          "canSend"
+        ]
+      },
+      "FamilyReminderAudience": {
+        "type": "string",
+        "enum": [
+          "WEBSITE",
+          "RETURNING"
+        ]
+      },
+      "SendFamilyRemindersDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Default: the current session (the newest active one)"
+          },
+          "idleHours": {
+            "type": "number",
+            "default": 24,
+            "description": "Only numbers not seen on the website for at least this many hours"
+          },
+          "sinceDays": {
+            "type": "number",
+            "default": 60,
+            "description": "Only sign-ins and code requests from the last this many days"
+          },
+          "audience": {
+            "default": "WEBSITE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyReminderAudience"
+              }
+            ]
+          },
+          "fromSessionId": {
+            "type": "string",
+            "description": "RETURNING only: the session they studied in. Default: the newest session created before this one"
+          },
+          "phones": {
+            "description": "Numbers from the list, as their last 10 digits; at most 500. Each is checked again before sending.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "phones"
+        ]
+      },
+      "FamilyReminderSendSkipped": {
+        "type": "object",
+        "properties": {
+          "NOT_LISTED": {
+            "type": "number",
+            "description": "Has an admission now, or was never seen in the period"
+          },
+          "OPTED_OUT": {
+            "type": "number"
+          },
+          "TOO_SOON": {
+            "type": "number"
+          },
+          "LIMIT_REACHED": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "NOT_LISTED",
+          "OPTED_OUT",
+          "TOO_SOON",
+          "LIMIT_REACHED"
+        ]
+      },
+      "FamilyReminderSendResult": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "number",
+            "description": "Numbers given"
+          },
+          "sent": {
+            "type": "number",
+            "description": "Accepted by Meta"
+          },
+          "failed": {
+            "type": "number",
+            "description": "Refused by Meta (blocked, not on WhatsApp, limits)"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/FamilyReminderSendSkipped"
+          }
+        },
+        "required": [
+          "requested",
+          "sent",
+          "failed",
+          "skipped"
+        ]
+      },
+      "SendFamilyRemindersResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FamilyReminderSendResult"
+          }
+        },
+        "required": [
+          "message",
+          "data"
         ]
       },
       "StaffRole": {
@@ -42538,6 +43565,118 @@
           "feePaid"
         ]
       },
+      "CounterDocumentMark": {
+        "type": "string",
+        "enum": [
+          "VERIFIED",
+          "PENDING",
+          "STOP"
+        ]
+      },
+      "CounterCardDocument": {
+        "type": "object",
+        "properties": {
+          "mark": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterDocumentMark"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mark",
+          "status"
+        ]
+      },
+      "CounterBand": {
+        "type": "string",
+        "enum": [
+          "GREEN",
+          "AMBER",
+          "RED",
+          "NO_RECORD",
+          "NEW"
+        ],
+        "description": "GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission"
+      },
+      "CounterCardAttendance": {
+        "type": "object",
+        "properties": {
+          "present": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "nullable": true,
+            "description": "The session's class days; null when unknown"
+          }
+        },
+        "required": [
+          "present"
+        ]
+      },
+      "CounterCardLastYear": {
+        "type": "object",
+        "properties": {
+          "band": {
+            "description": "GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterBand"
+              }
+            ]
+          },
+          "sessionName": {
+            "type": "string",
+            "nullable": true,
+            "example": "DR1447",
+            "description": "Null for NEW"
+          },
+          "classLevelCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "Muhibaan5-G"
+          },
+          "scorePct": {
+            "type": "number",
+            "nullable": true,
+            "example": 82.5,
+            "description": "The final result's total as a percentage of its maxTotal"
+          },
+          "result": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalResultStatus"
+              }
+            ]
+          },
+          "attendance": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterCardAttendance"
+              }
+            ]
+          },
+          "attendancePct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "band"
+        ]
+      },
       "FeeDeskClassLevel": {
         "type": "object",
         "properties": {
@@ -42553,6 +43692,117 @@
         "required": [
           "code",
           "name"
+        ]
+      },
+      "CounterCardBranch": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "NK"
+          },
+          "name": {
+            "type": "string",
+            "example": "New Karachi"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "CounterCardThisYear": {
+        "type": "object",
+        "properties": {
+          "sector": {
+            "description": "The sector: Tiflan, Muhibaan or Nasiran",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassLevelGroup"
+              }
+            ]
+          },
+          "classLevel": {
+            "$ref": "#/components/schemas/FeeDeskClassLevel"
+          },
+          "branch": {
+            "$ref": "#/components/schemas/CounterCardBranch"
+          },
+          "sectionName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Only when the student is placed"
+          },
+          "transportMode": {
+            "nullable": true,
+            "description": "Null when nobody was asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who collects the student; only with PARENT_PICKUP"
+          },
+          "feePaid": {
+            "type": "boolean"
+          },
+          "mothersMeeting": {
+            "type": "boolean",
+            "description": "Tiflan 3 and 4: mothers must attend the parent-teacher meeting"
+          },
+          "interviewRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sector",
+          "classLevel",
+          "branch",
+          "feePaid",
+          "mothersMeeting",
+          "interviewRequired"
+        ]
+      },
+      "FeeDeskCounterCard": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string",
+            "description": "The current GR, also when an old GR was scanned"
+          },
+          "scannedOldGr": {
+            "type": "boolean",
+            "description": "The scanned GR is an old one (an alias of this student)"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Fatima"
+          },
+          "document": {
+            "$ref": "#/components/schemas/CounterCardDocument"
+          },
+          "lastYear": {
+            "$ref": "#/components/schemas/CounterCardLastYear"
+          },
+          "thisYear": {
+            "$ref": "#/components/schemas/CounterCardThisYear"
+          }
+        },
+        "required": [
+          "admissionId",
+          "grNumber",
+          "scannedOldGr",
+          "firstName",
+          "document",
+          "lastYear",
+          "thisYear"
         ]
       },
       "FeeDeskDocumentKind": {
@@ -43020,6 +44270,637 @@
           "message",
           "updated",
           "unchanged"
+        ]
+      },
+      "FamilyClassRef": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassLevelGroup"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "group"
+        ]
+      },
+      "FamilyChildState": {
+        "type": "string",
+        "enum": [
+          "CAN_ENROL",
+          "ALREADY_REGISTERED",
+          "NEEDS_OFFICE",
+          "OVER_AGE"
+        ]
+      },
+      "FamilyChildAdmission": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "grNumber",
+          "status"
+        ]
+      },
+      "FamilyChildPrefill": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the area is closed"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for a child added by a GR and birth-date check (not on this number or in its household)"
+          },
+          "schoolId": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "suggestedSchoolClass": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last school class plus one, e.g. \"Class 7\""
+          },
+          "transportMode": {
+            "nullable": true,
+            "description": "Last time’s answer. Null when never asked, or when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for a child added by a GR and birth-date check (not on this number or in its household)"
+          },
+          "isMarried": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "isWorking": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "branchId",
+          "areaId",
+          "address",
+          "schoolId",
+          "schoolName",
+          "schoolClass",
+          "suggestedSchoolClass",
+          "transportMode",
+          "pickupPersonName",
+          "isMarried",
+          "isWorking"
+        ]
+      },
+      "FamilyChild": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "Signed and opaque; valid for this parent session"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Given name only, e.g. \"Fatima\" or \"Muhammad Ali\""
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "lastClassName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSessionName": {
+            "type": "string",
+            "nullable": true,
+            "description": "e.g. \"DR1447\"; null for a 2025 record"
+          },
+          "nextClass": {
+            "nullable": true,
+            "description": "This session’s class from the birth date; null for OVER_AGE and NEEDS_OFFICE",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyClassRef"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyChildState"
+              }
+            ]
+          },
+          "admission": {
+            "description": "Present when ALREADY_REGISTERED",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyChildAdmission"
+              }
+            ]
+          },
+          "addressKey": {
+            "type": "string",
+            "description": "Opaque; children with the same key share an address"
+          },
+          "prefill": {
+            "$ref": "#/components/schemas/FamilyChildPrefill"
+          }
+        },
+        "required": [
+          "ref",
+          "firstName",
+          "gender",
+          "lastClassName",
+          "lastSessionName",
+          "nextClass",
+          "state",
+          "addressKey",
+          "prefill"
+        ]
+      },
+      "ListFamilyChildrenResponseDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total number of records"
+          },
+          "phoneLast2": {
+            "type": "string",
+            "description": "Last two digits of the verified number",
+            "example": "67"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyChild"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "phoneLast2",
+          "data"
+        ]
+      },
+      "ClaimFamilyChildDto": {
+        "type": "object",
+        "properties": {
+          "returningToken": {
+            "type": "string",
+            "description": "returningToken from the GR and birth-date check (POST /public/admissions/returning/verify)"
+          }
+        },
+        "required": [
+          "returningToken"
+        ]
+      },
+      "FamilyReturningChildDto": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "description": "A school from GET /public/schools"
+          },
+          "schoolName": {
+            "type": "string",
+            "description": "What the family typed, or the picked school’s name"
+          },
+          "schoolClass": {
+            "type": "string"
+          },
+          "transportMode": {
+            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the child. Accepted only with PARENT_PICKUP.",
+            "maxLength": 100
+          },
+          "isMarried": {
+            "type": "boolean",
+            "description": "Asked of Nasiran students"
+          },
+          "isWorking": {
+            "type": "boolean",
+            "description": "Asked of Nasiran students"
+          },
+          "ref": {
+            "type": "string",
+            "description": "The child’s ref from GET /children or the claim"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "areaId": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transportMode",
+          "ref",
+          "branchId",
+          "areaId",
+          "address"
+        ]
+      },
+      "FamilyNewChildDto": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "description": "A school from GET /public/schools"
+          },
+          "schoolName": {
+            "type": "string",
+            "description": "What the family typed, or the picked school’s name"
+          },
+          "schoolClass": {
+            "type": "string"
+          },
+          "transportMode": {
+            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the child. Accepted only with PARENT_PICKUP.",
+            "maxLength": 100
+          },
+          "isMarried": {
+            "type": "boolean",
+            "description": "Asked of Nasiran students"
+          },
+          "isWorking": {
+            "type": "boolean",
+            "description": "Asked of Nasiran students"
+          },
+          "clientKey": {
+            "type": "string",
+            "description": "The website’s own key for this child, echoed back in its result"
+          },
+          "name": {
+            "type": "string",
+            "description": "Full name"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "description": "YYYY-MM-DD",
+            "example": "2016-04-21"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "identityNumber": {
+            "type": "string",
+            "description": "B-form or CNIC number"
+          },
+          "identityProofAssetId": {
+            "type": "string",
+            "description": "The uploaded identity document (POST /public/assets/identity-proof)"
+          },
+          "siblingRef": {
+            "type": "string",
+            "description": "ref of the brother or sister this child lives with"
+          },
+          "fatherName": {
+            "type": "string",
+            "description": "Required without siblingRef"
+          },
+          "branchId": {
+            "type": "string",
+            "description": "Required without siblingRef"
+          },
+          "areaId": {
+            "type": "string",
+            "description": "Required without siblingRef"
+          },
+          "address": {
+            "type": "string",
+            "description": "Required without siblingRef"
+          }
+        },
+        "required": [
+          "transportMode",
+          "clientKey",
+          "name",
+          "dateOfBirth",
+          "gender",
+          "identityProofAssetId"
+        ]
+      },
+      "CreateFamilyAdmissionsDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "The session the family is registering for"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "One per batch the parent submits. Sending the same key again (a retry) returns the first answer and saves nothing twice. Kept 24 hours."
+          },
+          "children": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyReturningChildDto"
+            }
+          },
+          "newChildren": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyNewChildDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "idempotencyKey",
+          "children",
+          "newChildren"
+        ]
+      },
+      "FamilyAdmissionOutcome": {
+        "type": "string",
+        "enum": [
+          "CREATED",
+          "EXISTING",
+          "FAILED"
+        ]
+      },
+      "FamilyAdmissionFailure": {
+        "type": "string",
+        "enum": [
+          "UNDER_AGE",
+          "OVER_AGE",
+          "VAN_NOT_AVAILABLE",
+          "PICKUP_NOT_AVAILABLE",
+          "AREA_CLOSED",
+          "NEEDS_OFFICE",
+          "INVALID",
+          "TRY_AGAIN"
+        ],
+        "description": "Why the child was not saved; present with FAILED only"
+      },
+      "FamilyAdmissionResult": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The returning child’s ref, as sent"
+          },
+          "clientKey": {
+            "type": "string",
+            "description": "The new child’s clientKey, as sent"
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyAdmissionOutcome"
+              }
+            ]
+          },
+          "code": {
+            "description": "Why the child was not saved; present with FAILED only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyAdmissionFailure"
+              }
+            ]
+          },
+          "admissionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "grNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Given name only"
+          },
+          "gender": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classLevel": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyClassRef"
+              }
+            ]
+          },
+          "branchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "admissionId",
+          "grNumber",
+          "firstName",
+          "gender",
+          "classLevel",
+          "branchId",
+          "status"
+        ]
+      },
+      "CreateFamilyAdmissionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "description": "One per child: `children` first, then `newChildren`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyAdmissionResult"
+            }
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "FamilyAdmissionBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "FamilyAdmission": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Given name only"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classLevel": {
+            "$ref": "#/components/schemas/FamilyClassRef"
+          },
+          "branch": {
+            "$ref": "#/components/schemas/FamilyAdmissionBranch"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionStatus"
+              }
+            ]
+          },
+          "isFeePaid": {
+            "type": "boolean"
+          },
+          "transportMode": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          }
+        },
+        "required": [
+          "admissionId",
+          "grNumber",
+          "firstName",
+          "gender",
+          "classLevel",
+          "branch",
+          "status",
+          "isFeePaid",
+          "transportMode"
+        ]
+      },
+      "ListFamilyAdmissionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "phoneLast2": {
+            "type": "string",
+            "description": "Last two digits of the verified number",
+            "example": "67"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyAdmission"
+            }
+          }
+        },
+        "required": [
+          "phoneLast2",
+          "data"
         ]
       },
       "AskReportChatDto": {
