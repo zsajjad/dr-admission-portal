@@ -1233,6 +1233,17 @@ export interface UpdateClassLevelResponseDto {
   data?: ClassLevel;
 }
 
+/**
+ * VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode)
+ */
+export type TransportMode = (typeof TransportMode)[keyof typeof TransportMode];
+
+export const TransportMode = {
+  VAN: 'VAN',
+  SELF: 'SELF',
+  PARENT_PICKUP: 'PARENT_PICKUP',
+} as const;
+
 export interface LegacyAdmissionPrefill {
   /** legacyStudentId */
   legacyStudentId?: string;
@@ -1262,6 +1273,8 @@ export interface LegacyAdmissionPrefill {
   lastYearClass?: string;
   /** vanRequired */
   vanRequired?: boolean;
+  /** VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode) */
+  transportMode?: TransportMode;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -1324,6 +1337,10 @@ export interface LegacyAdmissionFullPrefill {
   lastYearClass?: string;
   /** vanRequired */
   vanRequired?: boolean;
+  /** VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode) */
+  transportMode?: TransportMode;
+  /** Who collects the student. Always absent: 2025 records have no pickup person */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -1375,17 +1392,6 @@ export interface SearchLegacyAdmissionsAdminResponseDto {
   count: number;
   data: LegacyStudentFullRow[];
 }
-
-/**
- * How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.
- */
-export type TransportMode = (typeof TransportMode)[keyof typeof TransportMode];
-
-export const TransportMode = {
-  VAN: 'VAN',
-  SELF: 'SELF',
-  PARENT_PICKUP: 'PARENT_PICKUP',
-} as const;
 
 export interface CreateAdmissionDto {
   /** sessionId */
@@ -1473,6 +1479,8 @@ export interface AdmissionStudent {
   gender: Gender;
   /** phone */
   phone: string;
+  /** When a parent last proved they hold this phone (family self-service sign-in). Staff only. */
+  phoneVerifiedAt?: string;
   /** alternatePhone */
   alternatePhone?: string;
   /** address */
@@ -1936,8 +1944,9 @@ export interface UpdateAdmissionDto {
   /**
    * Who collects the student. Accepted only when the transport mode is (or becomes) PARENT_PICKUP. Null clears it.
    * @maxLength 100
+   * @nullable
    */
-  pickupPersonName?: string;
+  pickupPersonName?: string | null;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -2904,6 +2913,10 @@ export interface FamilyMemberAdmission {
   school?: FamilySchoolRef;
   /** Uses the van */
   vanRequired: boolean;
+  /** How the student gets to class. Absent when it was never asked (older admissions). */
+  transportMode?: TransportMode;
+  /** Who collects the student (PARENT_PICKUP only) */
+  pickupPersonName?: string;
   status: AdmissionStatus;
   isFeePaid: boolean;
   /** Attending this session: fee paid, and not rejected or retired as a duplicate */
@@ -3959,6 +3972,8 @@ export interface StudentListItem {
   fatherName: string;
   gender: Gender;
   phone: string;
+  /** When a parent last proved they hold this phone (family self-service sign-in). Staff only. */
+  phoneVerifiedAt?: string;
   branch: StudentListBranch;
   area: StudentListArea;
   /** Number of active admissions across sessions */
@@ -4012,6 +4027,8 @@ export interface StudentProfileIdentity {
   dateOfBirth: string;
   gender: Gender;
   phone: string;
+  /** When a parent last proved they hold this phone (family self-service sign-in). Staff only. */
+  phoneVerifiedAt?: string;
   alternatePhone?: string;
   address?: string;
   /** B-Form / CNIC number */
@@ -4191,6 +4208,10 @@ export interface StudentProfileAdmission {
   lastYearClass?: string;
   /** The family asked for a van */
   vanRequired: boolean;
+  /** How the student gets to class. Absent when it was never asked (older admissions). */
+  transportMode?: TransportMode;
+  /** Who collects the student (PARENT_PICKUP only) */
+  pickupPersonName?: string;
   /** Whether the van rules give this admission a van (see docs/VAN_RULES.md) */
   vanEligibility: StudentProfileVanEligibility;
   /** The van for the area, when eligible */

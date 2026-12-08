@@ -23117,6 +23117,15 @@
           "message"
         ]
       },
+      "TransportMode": {
+        "type": "string",
+        "enum": [
+          "VAN",
+          "SELF",
+          "PARENT_PICKUP"
+        ],
+        "description": "VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode)"
+      },
       "LegacyAdmissionPrefill": {
         "type": "object",
         "properties": {
@@ -23180,6 +23189,14 @@
           "vanRequired": {
             "type": "boolean",
             "description": "vanRequired"
+          },
+          "transportMode": {
+            "description": "VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
           },
           "isMarried": {
             "type": "boolean",
@@ -23324,6 +23341,18 @@
             "type": "boolean",
             "description": "vanRequired"
           },
+          "transportMode": {
+            "description": "VAN when the 2025 record asked for the van; absent otherwise (the record has no other mode)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Always absent: 2025 records have no pickup person"
+          },
           "isMarried": {
             "type": "boolean",
             "description": "isMarried"
@@ -23449,15 +23478,6 @@
           "count",
           "data"
         ]
-      },
-      "TransportMode": {
-        "type": "string",
-        "enum": [
-          "VAN",
-          "SELF",
-          "PARENT_PICKUP"
-        ],
-        "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran."
       },
       "CreateAdmissionDto": {
         "type": "object",
@@ -23641,6 +23661,11 @@
           "phone": {
             "type": "string",
             "description": "phone"
+          },
+          "phoneVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When a parent last proved they hold this phone (family self-service sign-in). Staff only."
           },
           "alternatePhone": {
             "type": "string",
@@ -24996,6 +25021,7 @@
           "pickupPersonName": {
             "type": "string",
             "description": "Who collects the student. Accepted only when the transport mode is (or becomes) PARENT_PICKUP. Null clears it.",
+            "nullable": true,
             "maxLength": 100
           },
           "isMarried": {
@@ -27671,6 +27697,18 @@
           "vanRequired": {
             "type": "boolean",
             "description": "Uses the van"
+          },
+          "transportMode": {
+            "description": "How the student gets to class. Absent when it was never asked (older admissions).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student (PARENT_PICKUP only)"
           },
           "status": {
             "allOf": [
@@ -30700,6 +30738,11 @@
           "phone": {
             "type": "string"
           },
+          "phoneVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When a parent last proved they hold this phone (family self-service sign-in). Staff only."
+          },
           "branch": {
             "$ref": "#/components/schemas/StudentListBranch"
           },
@@ -30864,6 +30907,11 @@
           },
           "phone": {
             "type": "string"
+          },
+          "phoneVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When a parent last proved they hold this phone (family self-service sign-in). Staff only."
           },
           "alternatePhone": {
             "type": "string"
@@ -31378,6 +31426,18 @@
           "vanRequired": {
             "type": "boolean",
             "description": "The family asked for a van"
+          },
+          "transportMode": {
+            "description": "How the student gets to class. Absent when it was never asked (older admissions).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student (PARENT_PICKUP only)"
           },
           "vanEligibility": {
             "description": "Whether the van rules give this admission a van (see docs/VAN_RULES.md)",
