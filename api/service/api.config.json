@@ -25542,6 +25542,14 @@
           },
           "classLevel": {
             "$ref": "#/components/schemas/ReceiptClassLevel"
+          },
+          "transportMode": {
+            "description": "How the student gets to class, for the slip. Absent when it was never asked. Never the pickup person.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
           }
         },
         "required": [
@@ -28807,6 +28815,14 @@
           },
           "vanRequired": {
             "type": "boolean"
+          },
+          "transportMode": {
+            "description": "How the student gets to class. Absent when it was never asked (older admissions).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
           }
         },
         "required": [

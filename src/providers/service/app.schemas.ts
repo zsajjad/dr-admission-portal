@@ -2154,6 +2154,8 @@ export interface PublicAdmissionReceipt {
   status: AdmissionStatus;
   branch: ReceiptBranch;
   classLevel: ReceiptClassLevel;
+  /** How the student gets to class, for the slip. Absent when it was never asked. Never the pickup person. */
+  transportMode?: TransportMode;
 }
 
 export interface PublicAdmissionReceiptResponseDto {
@@ -3313,6 +3315,8 @@ export interface FamilySplitMember {
   /** Section as classNumber-letter, e.g. Muhibaan5-A */
   section?: string;
   vanRequired: boolean;
+  /** How the student gets to class. Absent when it was never asked (older admissions). */
+  transportMode?: TransportMode;
 }
 
 export interface FamilySplitRow {
