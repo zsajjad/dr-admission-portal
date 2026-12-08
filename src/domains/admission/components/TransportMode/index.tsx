@@ -161,7 +161,11 @@ export function TransportModeSelect({
 }
 
 /** True when this mode, chosen instead of the saved one, would be rejected by core */
-export function hasTransportProblem(value: TransportMode | '', savedValue: TransportMode | '', context: TransportContext) {
+export function hasTransportProblem(
+  value: TransportMode | '',
+  savedValue: TransportMode | '',
+  context: TransportContext,
+) {
   return value !== savedValue && Boolean(transportModeProblem(value, context));
 }
 

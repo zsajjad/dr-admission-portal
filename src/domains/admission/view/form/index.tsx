@@ -22,12 +22,7 @@ import { FormSkeleton } from '@/components/Skeleton/FormSkeleton';
 import { SubmitButton } from '@/components/SubmitButton';
 
 import { useAdmissionsControllerUpdate } from '@/providers/service/admissions/admissions';
-import {
-  Admission,
-  AssetsControllerUploadPublicType,
-  Gender,
-  TransportMode,
-} from '@/providers/service/app.schemas';
+import { Admission, AssetsControllerUploadPublicType, Gender, TransportMode } from '@/providers/service/app.schemas';
 import { useAreaControllerFindAll } from '@/providers/service/area/area';
 
 import { FormattedMessage, useFormattedMessage } from '@/theme/FormattedMessage';

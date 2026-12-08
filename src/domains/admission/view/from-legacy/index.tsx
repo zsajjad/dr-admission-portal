@@ -295,7 +295,9 @@ export function FromLegacyAdmission(): React.JSX.Element {
             // Core checks the mode against the class and area on create
             transportMode: values.transportMode || undefined,
             pickupPersonName:
-              values.transportMode === TransportMode.PARENT_PICKUP ? values.pickupPersonName.trim() || undefined : undefined,
+              values.transportMode === TransportMode.PARENT_PICKUP
+                ? values.pickupPersonName.trim() || undefined
+                : undefined,
             isMarried: values.isMarried,
             isWorking: values.isWorking,
             legacyStudentId: values.legacyStudentId,
