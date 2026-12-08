@@ -1376,6 +1376,17 @@ export interface SearchLegacyAdmissionsAdminResponseDto {
   data: LegacyStudentFullRow[];
 }
 
+/**
+ * How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.
+ */
+export type TransportMode = (typeof TransportMode)[keyof typeof TransportMode];
+
+export const TransportMode = {
+  VAN: 'VAN',
+  SELF: 'SELF',
+  PARENT_PICKUP: 'PARENT_PICKUP',
+} as const;
+
 export interface CreateAdmissionDto {
   /** sessionId */
   sessionId: string;
@@ -1408,8 +1419,18 @@ export interface CreateAdmissionDto {
   schoolClass?: string;
   /** lastYearClass */
   lastYearClass?: string;
-  /** vanRequired */
+  /**
+   * Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as "not the van" (mode unknown). When both are sent they must agree.
+   * @deprecated
+   */
   vanRequired?: boolean;
+  /** How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran. */
+  transportMode?: TransportMode;
+  /**
+   * Who collects the student. Accepted only with transportMode PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -1593,8 +1614,12 @@ export interface Admission {
   schoolClass?: string;
   /** lastYearClass */
   lastYearClass?: string;
-  /** vanRequired */
+  /** vanRequired: always the same as transportMode === VAN */
   vanRequired: boolean;
+  /** How the student gets to class. Absent when it was never asked (older admissions). */
+  transportMode?: TransportMode;
+  /** Who collects the student (PARENT_PICKUP only) */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried: boolean;
   /** isWorking */
@@ -1901,8 +1926,18 @@ export interface UpdateAdmissionDto {
   schoolClass?: string;
   /** lastYearClass */
   lastYearClass?: string;
-  /** vanRequired */
+  /**
+   * Deprecated: send transportMode. Still accepted alone: true sets VAN; false clears VAN and leaves SELF or PARENT_PICKUP as they are. When both are sent they must agree.
+   * @deprecated
+   */
   vanRequired?: boolean;
+  /** How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran. */
+  transportMode?: TransportMode;
+  /**
+   * Who collects the student. Accepted only when the transport mode is (or becomes) PARENT_PICKUP. Null clears it.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -2015,8 +2050,21 @@ export interface ReturningStudentPrefill {
   branchId?: string;
   /** areaId (when the area is still active) */
   areaId?: string;
-  /** vanRequired */
+  /** The listed school on the latest earlier admission, when one was picked and it is still active */
+  schoolId?: string;
+  /** School name on the latest earlier admission */
+  schoolName?: string;
+  /** School class on the latest earlier admission, as the family typed it */
+  schoolClass?: string;
+  /**
+   * A guess at this year’s school class: last year’s plus one ("Class 6", "6" or "6th" give "Class 7"). Null when last year’s can’t be read. The family confirms or corrects it.
+   * @nullable
+   */
+  suggestedSchoolClass: string | null;
+  /** vanRequired: same as transportMode === VAN */
   vanRequired?: boolean;
+  /** How the student got to class last time. Absent when it was never asked (older admissions that did not take the van). It may no longer be allowed this year (new class or area); the create route checks. */
+  transportMode?: TransportMode;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -2057,8 +2105,18 @@ export interface PublicCreateReturningAdmissionDto {
   schoolName?: string;
   /** schoolClass */
   schoolClass?: string;
-  /** vanRequired */
+  /**
+   * Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as "not the van" (mode unknown). When both are sent they must agree.
+   * @deprecated
+   */
   vanRequired?: boolean;
+  /** How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran. */
+  transportMode?: TransportMode;
+  /**
+   * Who collects the student. Accepted only with transportMode PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -2125,8 +2183,18 @@ export interface PublicCreateAdmissionDto {
   schoolClass?: string;
   /** lastYearClass */
   lastYearClass?: string;
-  /** vanRequired */
+  /**
+   * Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as "not the van" (mode unknown). When both are sent they must agree.
+   * @deprecated
+   */
   vanRequired?: boolean;
+  /** How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran. */
+  transportMode?: TransportMode;
+  /**
+   * Who collects the student. Accepted only with transportMode PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
   /** isMarried */
   isMarried?: boolean;
   /** isWorking */
@@ -3162,6 +3230,13 @@ export interface StudentSessionAdmission {
   isFeePaid: boolean;
   /** Uses the van */
   vanRequired: boolean;
+  /** How the student gets to class. Null when it was never asked (older admissions). */
+  transportMode: TransportMode | null;
+  /**
+   * Who collects the student (PARENT_PICKUP only)
+   * @nullable
+   */
+  pickupPersonName: string | null;
   /** Fee paid, and not rejected or retired as a duplicate */
   attending: boolean;
   /**
@@ -5059,6 +5134,8 @@ export interface PreviewAnnouncementDto {
   fatherName?: string;
   /** One search to query all fields */
   search?: string;
+  /** Send at most one message per distinct phone number (compared on its last 10 digits), e.g. for "admissions open". Which child the message is resolved from is not defined, so use it with templates that do not name the student. */
+  onePerPhone?: boolean;
   /** Custom variable overrides (e.g. group links, dates) */
   customVariables?: PreviewAnnouncementDtoCustomVariables;
 }
@@ -5089,7 +5166,7 @@ export interface PreviewAnnouncementResponseDto {
 }
 
 /**
- * Custom variable overrides (e.g. group links, dates)
+ * Custom variable overrides (e.g. group links, dates). A template with a `family.link` variable needs `familyLinkExpiresAt` here: an ISO date-time, when the personal links stop working.
  */
 export type CreateAnnouncementDtoCustomVariables = { [key: string]: unknown };
 
@@ -5123,7 +5200,9 @@ export interface CreateAnnouncementDto {
   fatherName?: string;
   /** One search to query all fields */
   search?: string;
-  /** Custom variable overrides (e.g. group links, dates) */
+  /** Send at most one message per distinct phone number (compared on its last 10 digits), e.g. for "admissions open". Which child the message is resolved from is not defined, so use it with templates that do not name the student. */
+  onePerPhone?: boolean;
+  /** Custom variable overrides (e.g. group links, dates). A template with a `family.link` variable needs `familyLinkExpiresAt` here: an ISO date-time, when the personal links stop working. */
   customVariables?: CreateAnnouncementDtoCustomVariables;
 }
 
@@ -5286,6 +5365,98 @@ export interface ListAnnouncementRecipientsResponseDto {
   /** Total number of records */
   count: number;
   data: AnnouncementRecipient[];
+}
+
+export interface FamilyAuthMethods {
+  /** A code can be sent to the parent over WhatsApp */
+  otp: boolean;
+  /** The parent can verify by messaging the foundation on WhatsApp */
+  inbound: boolean;
+}
+
+export interface RequestFamilyOtpDto {
+  /** The parent’s mobile number, e.g. 03001234567. Send this or `grNumber`, not both. */
+  phone?: string;
+  /** GR number from a scanned card. The code goes to the number on that student’s record. */
+  grNumber?: string;
+}
+
+export interface RequestFamilyOtpResponseDto {
+  /** Send back with the code */
+  challengeId: string;
+  /** Seconds until the code expires */
+  expiresInSeconds: number;
+  /** Last two digits of the number the code went to. The full number is never returned. */
+  sentToLast2: string;
+}
+
+export interface VerifyFamilyOtpDto {
+  /** challengeId from the request */
+  challengeId: string;
+  /** The 6-digit code */
+  code: string;
+}
+
+export interface FamilySessionEntity {
+  /** Send it back in the `x-family-session` header. Keep it in an httpOnly cookie; never show it. */
+  sessionToken: string;
+  /** When the session ends (30 days after it starts) */
+  expiresAt: string;
+  /** Last two digits of the verified number */
+  phoneLast2: string;
+}
+
+export interface StartFamilyInboundDto {
+  /** GR number from a scanned card. The message must then come from a number on that student’s record. */
+  grNumber?: string;
+}
+
+export interface StartFamilyInboundResponseDto {
+  /** Send back when polling */
+  challengeId: string;
+  /** The code the parent sends us */
+  code: string;
+  /** Opens WhatsApp with the message already typed */
+  waLink: string;
+  /** Seconds until the code expires */
+  expiresInSeconds: number;
+}
+
+export interface PollFamilyInboundDto {
+  /** challengeId from the start */
+  challengeId: string;
+}
+
+export type FamilyInboundStatus = (typeof FamilyInboundStatus)[keyof typeof FamilyInboundStatus];
+
+export const FamilyInboundStatus = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  EXPIRED: 'EXPIRED',
+  NUMBER_MISMATCH: 'NUMBER_MISMATCH',
+} as const;
+
+export interface PollFamilyInboundResponseDto {
+  status: FamilyInboundStatus;
+  /** Present only with VERIFIED, and only on the first poll that sees it */
+  session?: FamilySessionEntity;
+}
+
+export interface ExchangeFamilyLinkDto {
+  /** The `t` value from a link we sent: the personal link, or the reply after the parent messaged us */
+  token: string;
+}
+
+export interface FamilySessionStatus {
+  /** Last two digits of the verified number */
+  phoneLast2: string;
+  /** When the session ends */
+  expiresAt: string;
+}
+
+export interface EndFamilySessionResponseDto {
+  /** Always true: ending a session that is already over is not an error */
+  ok: boolean;
 }
 
 export type CreateAnnouncementTemplateDtoVariablesItem = { [key: string]: unknown };

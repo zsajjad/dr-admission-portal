@@ -11587,6 +11587,350 @@
         ]
       }
     },
+    "/public/family-auth/methods": {
+      "get": {
+        "operationId": "FamilyAuthController_methods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyAuthMethods"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Which ways of verifying a number are on",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/otp/request": {
+      "post": {
+        "description": "Takes a phone or a GR number, never both. With a phone, the code is sent whether or not the number is known. With a GR (a scanned card), it goes to the number on that student’s record and only its last two digits come back. Error codes: OTP_DISABLED, INVALID_PHONE, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, SEND_FAILED, RATE_LIMITED.",
+        "operationId": "FamilyAuthController_requestOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestFamilyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestFamilyOtpResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Send a 6-digit code over WhatsApp",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/otp/verify": {
+      "post": {
+        "description": "A code lasts 10 minutes and allows 5 tries. Error codes: CODE_WRONG (with attemptsLeft), CODE_EXPIRED, LOCKED, RATE_LIMITED.",
+        "operationId": "FamilyAuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyFamilyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilySessionEntity"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Check the code and start a session",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/inbound/start": {
+      "post": {
+        "description": "Returns a code and a wa.me link with the message typed. The number that sends the code is taken as verified; with a GR it must be a number on that student’s record. Error codes: INBOUND_DISABLED, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, RATE_LIMITED.",
+        "operationId": "FamilyAuthController_startInbound",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartFamilyInboundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartFamilyInboundResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Start verifying by a message from the parent",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/inbound/poll": {
+      "post": {
+        "description": "The session comes with the first VERIFIED answer only; after that the challenge is EXPIRED.",
+        "operationId": "FamilyAuthController_pollInbound",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollFamilyInboundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollFamilyInboundResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Has the parent’s message arrived?",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/link/exchange": {
+      "post": {
+        "description": "Takes the personal link (valid until admissions close) and the reply link after a parent messaged us (valid 15 minutes). Error codes: LINK_INVALID, LINK_EXPIRED, RATE_LIMITED.",
+        "operationId": "FamilyAuthController_exchangeLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeFamilyLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilySessionEntity"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "Turn a link we sent into a session",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/session": {
+      "get": {
+        "description": "Error code: SESSION_INVALID.",
+        "operationId": "FamilyAuthController_session",
+        "parameters": [
+          {
+            "name": "x-family-session",
+            "in": "header",
+            "description": "The parent’s session token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilySessionStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_INVALID: no live parent session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "The session the website holds",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
+    "/public/family-auth/session/end": {
+      "post": {
+        "description": "Answers ok even when the session is already over.",
+        "operationId": "FamilyAuthController_endSession",
+        "parameters": [
+          {
+            "name": "x-family-session",
+            "required": false,
+            "in": "header",
+            "description": "The parent’s session token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndFamilySessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-proxy-secret": []
+          }
+        ],
+        "summary": "End the session",
+        "tags": [
+          "Public Family Auth"
+        ]
+      }
+    },
     "/announcement-template": {
       "post": {
         "operationId": "AnnouncementTemplateController_create",
@@ -23106,6 +23450,15 @@
           "data"
         ]
       },
+      "TransportMode": {
+        "type": "string",
+        "enum": [
+          "VAN",
+          "SELF",
+          "PARENT_PICKUP"
+        ],
+        "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran."
+      },
       "CreateAdmissionDto": {
         "type": "object",
         "properties": {
@@ -23179,8 +23532,22 @@
           },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired",
-            "default": false
+            "description": "Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as \"not the van\" (mode unknown). When both are sent they must agree.",
+            "default": false,
+            "deprecated": true
+          },
+          "transportMode": {
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Accepted only with transportMode PARENT_PICKUP.",
+            "maxLength": 100
           },
           "isMarried": {
             "type": "boolean",
@@ -23673,7 +24040,19 @@
           },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired"
+            "description": "vanRequired: always the same as transportMode === VAN"
+          },
+          "transportMode": {
+            "description": "How the student gets to class. Absent when it was never asked (older admissions).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student (PARENT_PICKUP only)"
           },
           "isMarried": {
             "type": "boolean",
@@ -24603,7 +24982,21 @@
           },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired"
+            "description": "Deprecated: send transportMode. Still accepted alone: true sets VAN; false clears VAN and leaves SELF or PARENT_PICKUP as they are. When both are sent they must agree.",
+            "deprecated": true
+          },
+          "transportMode": {
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Accepted only when the transport mode is (or becomes) PARENT_PICKUP. Null clears it.",
+            "maxLength": 100
           },
           "isMarried": {
             "type": "boolean",
@@ -24882,9 +25275,34 @@
             "type": "string",
             "description": "areaId (when the area is still active)"
           },
+          "schoolId": {
+            "type": "string",
+            "description": "The listed school on the latest earlier admission, when one was picked and it is still active"
+          },
+          "schoolName": {
+            "type": "string",
+            "description": "School name on the latest earlier admission"
+          },
+          "schoolClass": {
+            "type": "string",
+            "description": "School class on the latest earlier admission, as the family typed it"
+          },
+          "suggestedSchoolClass": {
+            "type": "string",
+            "description": "A guess at this year’s school class: last year’s plus one (\"Class 6\", \"6\" or \"6th\" give \"Class 7\"). Null when last year’s can’t be read. The family confirms or corrects it.",
+            "nullable": true
+          },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired"
+            "description": "vanRequired: same as transportMode === VAN"
+          },
+          "transportMode": {
+            "description": "How the student got to class last time. Absent when it was never asked (older admissions that did not take the van). It may no longer be allowed this year (new class or area); the create route checks.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
           },
           "isMarried": {
             "type": "boolean",
@@ -24899,7 +25317,8 @@
           "grNumber",
           "displayName",
           "dateOfBirth",
-          "gender"
+          "gender",
+          "suggestedSchoolClass"
         ]
       },
       "PublicReturningVerifyResult": {
@@ -24984,8 +25403,22 @@
           },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired",
-            "default": false
+            "description": "Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as \"not the van\" (mode unknown). When both are sent they must agree.",
+            "default": false,
+            "deprecated": true
+          },
+          "transportMode": {
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Accepted only with transportMode PARENT_PICKUP.",
+            "maxLength": 100
           },
           "isMarried": {
             "type": "boolean",
@@ -25179,8 +25612,22 @@
           },
           "vanRequired": {
             "type": "boolean",
-            "description": "vanRequired",
-            "default": false
+            "description": "Deprecated: send transportMode. Still accepted alone: true is stored as VAN, false as \"not the van\" (mode unknown). When both are sent they must agree.",
+            "default": false,
+            "deprecated": true
+          },
+          "transportMode": {
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Accepted only with transportMode PARENT_PICKUP.",
+            "maxLength": 100
           },
           "isMarried": {
             "type": "boolean",
@@ -28115,6 +28562,20 @@
             "type": "boolean",
             "description": "Uses the van"
           },
+          "transportMode": {
+            "nullable": true,
+            "description": "How the student gets to class. Null when it was never asked (older admissions).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who collects the student (PARENT_PICKUP only)"
+          },
           "attending": {
             "type": "boolean",
             "description": "Fee paid, and not rejected or retired as a duplicate"
@@ -28153,6 +28614,8 @@
           "status",
           "isFeePaid",
           "vanRequired",
+          "transportMode",
+          "pickupPersonName",
           "attending",
           "school",
           "schoolClass"
@@ -33422,6 +33885,10 @@
             "type": "string",
             "description": "One search to query all fields"
           },
+          "onePerPhone": {
+            "type": "boolean",
+            "description": "Send at most one message per distinct phone number (compared on its last 10 digits), e.g. for \"admissions open\". Which child the message is resolved from is not defined, so use it with templates that do not name the student."
+          },
           "customVariables": {
             "type": "object",
             "description": "Custom variable overrides (e.g. group links, dates)"
@@ -33577,9 +34044,13 @@
             "type": "string",
             "description": "One search to query all fields"
           },
+          "onePerPhone": {
+            "type": "boolean",
+            "description": "Send at most one message per distinct phone number (compared on its last 10 digits), e.g. for \"admissions open\". Which child the message is resolved from is not defined, so use it with templates that do not name the student."
+          },
           "customVariables": {
             "type": "object",
-            "description": "Custom variable overrides (e.g. group links, dates)"
+            "description": "Custom variable overrides (e.g. group links, dates). A template with a `family.link` variable needs `familyLinkExpiresAt` here: an ISO date-time, when the personal links stop working."
           }
         },
         "required": [
@@ -33910,6 +34381,227 @@
         "required": [
           "count",
           "data"
+        ]
+      },
+      "FamilyAuthMethods": {
+        "type": "object",
+        "properties": {
+          "otp": {
+            "type": "boolean",
+            "description": "A code can be sent to the parent over WhatsApp"
+          },
+          "inbound": {
+            "type": "boolean",
+            "description": "The parent can verify by messaging the foundation on WhatsApp"
+          }
+        },
+        "required": [
+          "otp",
+          "inbound"
+        ]
+      },
+      "RequestFamilyOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "The parent’s mobile number, e.g. 03001234567. Send this or `grNumber`, not both."
+          },
+          "grNumber": {
+            "type": "string",
+            "description": "GR number from a scanned card. The code goes to the number on that student’s record."
+          }
+        }
+      },
+      "RequestFamilyOtpResponseDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "description": "Send back with the code"
+          },
+          "expiresInSeconds": {
+            "type": "number",
+            "description": "Seconds until the code expires",
+            "example": 600
+          },
+          "sentToLast2": {
+            "type": "string",
+            "description": "Last two digits of the number the code went to. The full number is never returned.",
+            "example": "67"
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresInSeconds",
+          "sentToLast2"
+        ]
+      },
+      "VerifyFamilyOtpDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "description": "challengeId from the request"
+          },
+          "code": {
+            "type": "string",
+            "description": "The 6-digit code",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeId",
+          "code"
+        ]
+      },
+      "FamilySessionEntity": {
+        "type": "object",
+        "properties": {
+          "sessionToken": {
+            "type": "string",
+            "description": "Send it back in the `x-family-session` header. Keep it in an httpOnly cookie; never show it."
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the session ends (30 days after it starts)"
+          },
+          "phoneLast2": {
+            "type": "string",
+            "description": "Last two digits of the verified number",
+            "example": "67"
+          }
+        },
+        "required": [
+          "sessionToken",
+          "expiresAt",
+          "phoneLast2"
+        ]
+      },
+      "StartFamilyInboundDto": {
+        "type": "object",
+        "properties": {
+          "grNumber": {
+            "type": "string",
+            "description": "GR number from a scanned card. The message must then come from a number on that student’s record."
+          }
+        }
+      },
+      "StartFamilyInboundResponseDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "description": "Send back when polling"
+          },
+          "code": {
+            "type": "string",
+            "description": "The code the parent sends us",
+            "example": "DR-4821-7393"
+          },
+          "waLink": {
+            "type": "string",
+            "description": "Opens WhatsApp with the message already typed"
+          },
+          "expiresInSeconds": {
+            "type": "number",
+            "description": "Seconds until the code expires",
+            "example": 600
+          }
+        },
+        "required": [
+          "challengeId",
+          "code",
+          "waLink",
+          "expiresInSeconds"
+        ]
+      },
+      "PollFamilyInboundDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "description": "challengeId from the start"
+          }
+        },
+        "required": [
+          "challengeId"
+        ]
+      },
+      "FamilyInboundStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "VERIFIED",
+          "EXPIRED",
+          "NUMBER_MISMATCH"
+        ]
+      },
+      "PollFamilyInboundResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyInboundStatus"
+              }
+            ]
+          },
+          "session": {
+            "description": "Present only with VERIFIED, and only on the first poll that sees it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilySessionEntity"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ExchangeFamilyLinkDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The `t` value from a link we sent: the personal link, or the reply after the parent messaged us"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "FamilySessionStatus": {
+        "type": "object",
+        "properties": {
+          "phoneLast2": {
+            "type": "string",
+            "description": "Last two digits of the verified number",
+            "example": "67"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the session ends"
+          }
+        },
+        "required": [
+          "phoneLast2",
+          "expiresAt"
+        ]
+      },
+      "EndFamilySessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "Always true: ending a session that is already over is not an error"
+          }
+        },
+        "required": [
+          "ok"
         ]
       },
       "CreateAnnouncementTemplateDto": {
