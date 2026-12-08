@@ -14,6 +14,7 @@ import { useFamiliesAccess } from '@/domains/families/permissions';
 import { queryKind } from '@/domains/families/rules';
 
 import { DataTable } from '@/components/DataTable';
+import { PhoneVerifiedBadge } from '@/components/PhoneVerifiedBadge';
 
 import { KEYS } from '@/providers/constants/key';
 import { StudentListItem } from '@/providers/service/app.schemas';
@@ -82,7 +83,18 @@ export function StudentSearch() {
       },
       { field: 'name', headerName: columnsText.name, flex: 1, minWidth: 150, sortable: false },
       { field: 'fatherName', headerName: columnsText.fatherName, flex: 1, minWidth: 150, sortable: false },
-      { field: 'phone', headerName: columnsText.phone, width: 140, sortable: false },
+      {
+        field: 'phone',
+        headerName: columnsText.phone,
+        width: 160,
+        sortable: false,
+        renderCell: ({ row }) => (
+          <Stack direction="row" alignItems="center" spacing={0.5} sx={{ height: '100%' }}>
+            <span dir="ltr">{row.phone}</span>
+            <PhoneVerifiedBadge verifiedAt={row.phoneVerifiedAt} compact />
+          </Stack>
+        ),
+      },
       {
         field: 'branch',
         headerName: columnsText.branch,

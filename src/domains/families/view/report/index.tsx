@@ -23,6 +23,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import { resolveTransportMode, useTransportModeText } from '@/domains/admission/components/TransportMode';
 import { ATTRIBUTE_LABELS, cardStyle } from '@/domains/schools/components/common';
 
 import { SessionFilter } from '@/components/SessionFilter';
@@ -90,6 +91,7 @@ function CountTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [React
 
 function SplitList({ split, canOpen }: { split: FamilySplitSummary; canOpen: boolean }) {
   const intl = useIntl();
+  const transportModeText = useTransportModeText();
   if (!split.list.length) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -115,7 +117,8 @@ function SplitList({ split, canOpen }: { split: FamilySplitSummary; canOpen: boo
                 </span>
                 {` · ${m.branchCode} · ${m.classLevelCode}${m.section ? ` ${m.section}` : ''}`}
                 {m.relation !== 'SIBLING' ? ` · ${intl.formatMessage(relationMessage(m.relation))}` : ''}
-                {m.vanRequired ? ` · ${intl.formatMessage(messages.van)}` : ''}
+                {/* The mode alone: this report carries no names. Older admissions fall back to the van flag. */}
+                {resolveTransportMode(m) ? ` · ${transportModeText(resolveTransportMode(m))}` : ''}
               </Typography>
             ))}
           </Stack>

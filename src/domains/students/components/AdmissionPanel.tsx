@@ -32,6 +32,8 @@ import {
   Typography,
 } from '@mui/material';
 
+import { resolveTransportMode, useTransportModeText } from '@/domains/admission/components/TransportMode';
+
 import {
   useAdmissionsControllerFinalize,
   useAdmissionsControllerMarkFeePaid,
@@ -101,6 +103,7 @@ export function AdmissionPanel({
   const { onSuccess, onError } = useProfileActions(studentId);
   const { has } = usePermissions();
   const intl = useIntl();
+  const transportModeText = useTransportModeText();
   const canChangeClass = has(Permission.sectionsmanage);
   const changeClassNotAllowed = useFormattedMessage(messages.changeClassNotAllowed);
 
@@ -318,7 +321,10 @@ export function AdmissionPanel({
               <Field label={<FormattedMessage {...messages.van} />} value={vanValue} />
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
-              <Field label={<FormattedMessage {...messages.vanRequested} />} value={a.vanRequired ? yes : no} />
+              <Field
+                label={<FormattedMessage {...messages.transport} />}
+                value={transportModeText(resolveTransportMode(a), a.pickupPersonName)}
+              />
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
               <Field
@@ -389,7 +395,13 @@ export function AdmissionPanel({
       </Accordion>
 
       {/* Dialogs */}
-      <EditAdmissionDialog open={dialog === 'edit'} studentId={studentId} admission={a} onClose={close} />
+      <EditAdmissionDialog
+        open={dialog === 'edit'}
+        studentId={studentId}
+        gender={gender}
+        admission={a}
+        onClose={close}
+      />
       <ChangeClassDialog
         open={dialog === 'class'}
         studentId={studentId}

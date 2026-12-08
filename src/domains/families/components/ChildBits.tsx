@@ -6,6 +6,8 @@ import Link from 'next/link';
 
 import { Chip, Link as MuiLink, Stack, Typography } from '@mui/material';
 
+import { TransportModeChip, resolveTransportMode } from '@/domains/admission/components/TransportMode';
+
 import { FamilyMemberAdmission, FamilyRelation, Gender } from '@/providers/service/app.schemas';
 
 import { routes } from '@/router/routes';
@@ -112,7 +114,7 @@ export function ClassText({
               color={admission.isFeePaid ? 'success' : 'warning'}
               label={intl.formatMessage(admission.isFeePaid ? messages.feePaid : messages.feeUnpaid)}
             />
-            {admission.vanRequired && <Chip size="small" variant="outlined" label={intl.formatMessage(messages.van)} />}
+            <TransportModeChip mode={resolveTransportMode(admission)} pickupPersonName={admission.pickupPersonName} />
           </Stack>
         )}
       </Stack>

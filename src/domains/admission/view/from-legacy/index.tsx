@@ -32,6 +32,12 @@ import {
 } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
 
+import {
+  PICKUP_NAME_MAX_LENGTH,
+  TransportModeSelect,
+  hasTransportProblem,
+} from '@/domains/admission/components/TransportMode';
+
 import { AssetUploader } from '@/components/Asset/Uploader';
 import { DataTable } from '@/components/DataTable';
 
@@ -46,6 +52,7 @@ import {
   Gender,
   LegacyStudentFullRow,
   Session,
+  TransportMode,
 } from '@/providers/service/app.schemas';
 import { useAreaControllerFindAll } from '@/providers/service/area/area';
 import { useBranchControllerFindAll } from '@/providers/service/branch/branch';
@@ -83,7 +90,9 @@ interface CreateAdmissionFormValues {
   schoolName?: string;
   schoolClass?: string;
   lastYearClass?: string;
-  vanRequired: boolean;
+  /** Empty when the 2025 record didn't ask for the van: nothing is sent and the mode stays unknown */
+  transportMode: TransportMode | '';
+  pickupPersonName: string;
   isMarried: boolean;
   isWorking: boolean;
   legacyStudentId: string;
@@ -230,7 +239,8 @@ export function FromLegacyAdmission(): React.JSX.Element {
         schoolName: prefill?.schoolName || '',
         schoolClass: prefill?.schoolClass || '',
         lastYearClass: prefill?.lastYearClass || '',
-        vanRequired: prefill?.vanRequired || false,
+        transportMode: prefill?.transportMode ?? '',
+        pickupPersonName: prefill?.pickupPersonName || '',
         isMarried: prefill?.isMarried || false,
         isWorking: prefill?.isWorking || false,
         legacyStudentId: student?.id || '',
@@ -282,7 +292,12 @@ export function FromLegacyAdmission(): React.JSX.Element {
             schoolName: values.schoolName || undefined,
             schoolClass: values.schoolClass || undefined,
             lastYearClass: values.lastYearClass || undefined,
-            vanRequired: values.vanRequired,
+            // Core checks the mode against the class and area on create
+            transportMode: values.transportMode || undefined,
+            pickupPersonName:
+              values.transportMode === TransportMode.PARENT_PICKUP
+                ? values.pickupPersonName.trim() || undefined
+                : undefined,
             isMarried: values.isMarried,
             isWorking: values.isWorking,
             legacyStudentId: values.legacyStudentId,
@@ -324,6 +339,9 @@ export function FromLegacyAdmission(): React.JSX.Element {
     () => filteredAreas.find((a) => a.id === values.areaId) || null,
     [filteredAreas, values.areaId],
   );
+  // The class is only assigned on create, so the Tiflan and Nasiran rules are left to core; the area's vans are checked here
+  const transportContext = { gender: values.gender, area: selectedArea ?? undefined };
+  const transportProblem = hasTransportProblem(values.transportMode, '', transportContext);
 
   const columns: GridColDef<LegacyStudentFullRow>[] = useMemo(
     () => [
@@ -801,17 +819,31 @@ export function FromLegacyAdmission(): React.JSX.Element {
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 4 }}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      name="vanRequired"
-                      checked={values.vanRequired}
-                      onChange={(e) => setFieldValue('vanRequired', e.target.checked)}
-                    />
-                  }
-                  label={<FormattedMessage {...messages.vanRequiredLabel} />}
+                <TransportModeSelect
+                  size="small"
+                  value={values.transportMode}
+                  savedValue=""
+                  onChange={(mode) => setFieldValue('transportMode', mode)}
+                  context={transportContext}
+                  label={<FormattedMessage {...messages.transportModeLabel} />}
+                  disabled={isSubmitting}
                 />
               </Grid>
+              {values.transportMode === TransportMode.PARENT_PICKUP && (
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <TextField
+                    name="pickupPersonName"
+                    fullWidth
+                    size="small"
+                    autoComplete="off"
+                    value={values.pickupPersonName}
+                    onBlur={handleBlur}
+                    onChange={handleChange}
+                    inputProps={{ maxLength: PICKUP_NAME_MAX_LENGTH }}
+                    label={<FormattedMessage {...messages.pickupPersonNameLabel} />}
+                  />
+                </Grid>
+              )}
               <Grid size={{ xs: 12, sm: 4 }}>
                 <FormControlLabel
                   control={
@@ -846,7 +878,7 @@ export function FromLegacyAdmission(): React.JSX.Element {
           <Button
             variant="contained"
             onClick={() => handleSubmit()}
-            disabled={isSubmitting}
+            disabled={isSubmitting || transportProblem}
             startIcon={isSubmitting ? <CircularProgress size={20} /> : undefined}
           >
             {isSubmitting ? <FormattedMessage {...messages.creating} /> : <FormattedMessage {...messages.create} />}
