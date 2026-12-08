@@ -1,0 +1,96 @@
+/*
+ * Reminders: WhatsApp reminders that bring families back for this session's admission
+ * (knowledge-base/family-admission-contract.md, "Reminders")
+ */
+import { defineMessages } from 'react-intl';
+
+const scope = 'app.domains.reminders';
+
+export default defineMessages({
+  title: { id: `${scope}.title`, defaultMessage: 'Reminders' },
+  intro: {
+    id: `${scope}.intro`,
+    defaultMessage:
+      'Send a WhatsApp reminder with the family’s personal admission link. Each number gets at most 3 reminders a session, at least 48 hours apart. Numbers that replied STOP are skipped.',
+  },
+  tabReturning: { id: `${scope}.tabReturning`, defaultMessage: 'Last year’s students' },
+  tabWebsite: { id: `${scope}.tabWebsite`, defaultMessage: 'Left on the website' },
+  returningHelp: {
+    id: `${scope}.returningHelp`,
+    defaultMessage: 'Students of {session} who aren’t admitted this session yet, best result first.',
+  },
+  websiteHelp: {
+    id: `${scope}.websiteHelp`,
+    defaultMessage: 'Numbers that signed in, or asked for a code, on the website and have no admission this session.',
+  },
+  noTemplate: {
+    id: `${scope}.noTemplate`,
+    defaultMessage:
+      'Sending is off: no reminder template is set in core (WHATSAPP_ADMISSION_REMINDER_TEMPLATE). The lists still show.',
+  },
+  readOnly: {
+    id: `${scope}.readOnly`,
+    defaultMessage: 'You can see these lists. Sending needs the “families.remind” permission.',
+  },
+
+  // Filters
+  bands: { id: `${scope}.bands`, defaultMessage: 'Result' },
+  bandsGreen: { id: `${scope}.bandsGreen`, defaultMessage: 'Green only' },
+  bandsGreenAmber: { id: `${scope}.bandsGreenAmber`, defaultMessage: 'Green and amber' },
+  bandsAll: { id: `${scope}.bandsAll`, defaultMessage: 'Everyone' },
+  rank: { id: `${scope}.rank`, defaultMessage: 'Rank in class' },
+  rankAny: { id: `${scope}.rankAny`, defaultMessage: 'Any' },
+  rankTop: { id: `${scope}.rankTop`, defaultMessage: 'Top {n}' },
+  onlyRemindable: { id: `${scope}.onlyRemindable`, defaultMessage: 'Only those a reminder can go to now' },
+  stage: { id: `${scope}.stage`, defaultMessage: 'How far they got' },
+  stageAll: { id: `${scope}.stageAll`, defaultMessage: 'All' },
+  stageSIGNED_IN: { id: `${scope}.stageSIGNED_IN`, defaultMessage: 'Signed in' },
+  stageCODE_REQUESTED: { id: `${scope}.stageCODE_REQUESTED`, defaultMessage: 'Asked for a code' },
+  idle: { id: `${scope}.idle`, defaultMessage: 'Not seen for' },
+  idleHours: { id: `${scope}.idleHours`, defaultMessage: '{n} hours' },
+
+  // Columns
+  gr: { id: `${scope}.gr`, defaultMessage: 'GR' },
+  name: { id: `${scope}.name`, defaultMessage: 'Name' },
+  lastClass: { id: `${scope}.lastClass`, defaultMessage: 'Last class' },
+  branch: { id: `${scope}.branch`, defaultMessage: 'Branch' },
+  result: { id: `${scope}.result`, defaultMessage: 'Result' },
+  rankOf: { id: `${scope}.rankOf`, defaultMessage: '{rank} of {of}' },
+  phone: { id: `${scope}.phone`, defaultMessage: 'Number' },
+  lastSeen: { id: `${scope}.lastSeen`, defaultMessage: 'Last seen' },
+  studentsOnRecord: { id: `${scope}.studentsOnRecord`, defaultMessage: 'Students on record' },
+  reminders: { id: `${scope}.reminders`, defaultMessage: 'Reminders' },
+  status: { id: `${scope}.status`, defaultMessage: 'Status' },
+
+  // Status
+  canSend: { id: `${scope}.canSend`, defaultMessage: 'Can send' },
+  noMobile: { id: `${scope}.noMobile`, defaultMessage: 'No mobile number' },
+  OPTED_OUT: { id: `${scope}.OPTED_OUT`, defaultMessage: 'Replied STOP' },
+  LIMIT_REACHED: { id: `${scope}.LIMIT_REACHED`, defaultMessage: '3 sent' },
+  TOO_SOON: { id: `${scope}.TOO_SOON`, defaultMessage: 'Next on {date}' },
+  bandGREEN: { id: `${scope}.bandGREEN`, defaultMessage: 'Green' },
+  bandAMBER: { id: `${scope}.bandAMBER`, defaultMessage: 'Amber' },
+  bandRED: { id: `${scope}.bandRED`, defaultMessage: 'Red' },
+  bandNO_RECORD: { id: `${scope}.bandNO_RECORD`, defaultMessage: 'No record' },
+
+  // Sending
+  selectPage: { id: `${scope}.selectPage`, defaultMessage: 'Select every family on this page that can be sent to' },
+  send: {
+    id: `${scope}.send`,
+    defaultMessage: 'Send reminder to {n, plural, one {# family} other {# families}}',
+  },
+  confirmTitle: { id: `${scope}.confirmTitle`, defaultMessage: 'Send WhatsApp reminders?' },
+  confirmBody: {
+    id: `${scope}.confirmBody`,
+    defaultMessage:
+      '{n, plural, one {# family} other {# families}} will get the admissions message with their own link. This can’t be undone.',
+  },
+  cancel: { id: `${scope}.cancel`, defaultMessage: 'Cancel' },
+  confirm: { id: `${scope}.confirm`, defaultMessage: 'Send' },
+  sentResult: {
+    id: `${scope}.sentResult`,
+    defaultMessage:
+      'Sent {sent}. WhatsApp refused {failed}. Skipped {skipped} (already admitted, replied STOP, too soon or 3 sent).',
+  },
+  empty: { id: `${scope}.empty`, defaultMessage: 'No one to show.' },
+});
