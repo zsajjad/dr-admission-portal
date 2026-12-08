@@ -92,7 +92,6 @@ export default defineMessages({
   notIn: { id: `${scope}.notIn`, defaultMessage: 'Not in {session}' },
   feePaid: { id: `${scope}.feePaid`, defaultMessage: 'Fee paid' },
   feeUnpaid: { id: `${scope}.feeUnpaid`, defaultMessage: 'Fee unpaid' },
-  van: { id: `${scope}.van`, defaultMessage: 'Van' },
   left: { id: `${scope}.left`, defaultMessage: 'left {date}' },
 
   // Student page card

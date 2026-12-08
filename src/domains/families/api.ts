@@ -18,6 +18,7 @@ import {
   FinalResultStatus,
   Gender,
   StudentSessionsResponseDto,
+  TransportMode,
 } from '@/providers/service/app.schemas';
 import {
   useFamiliesControllerSearch,
@@ -69,7 +70,12 @@ export interface ChildAdmission {
   status: AdmissionStatus;
   attending: boolean;
   isFeePaid: boolean;
+  /** Kept for admissions with no transport mode (older ones): true means the van */
   vanRequired: boolean;
+  /** How the child gets to class; empty when nobody was asked */
+  transportMode?: TransportMode | null;
+  /** Who collects the child (parent pickup only) */
+  pickupPersonName?: string | null;
   school?: ChildSchool | null;
   schoolClass?: string | null;
   /** Empty when results aren't visible or nothing was entered */
@@ -179,6 +185,8 @@ export function toChildSessions(res: StudentSessionsResponseDto | undefined): Om
           attending: a.attending,
           isFeePaid: a.isFeePaid,
           vanRequired: a.vanRequired,
+          transportMode: a.transportMode,
+          pickupPersonName: a.pickupPersonName,
           school: a.school,
           schoolClass: a.schoolClass,
           result: a.result
