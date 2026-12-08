@@ -117,7 +117,7 @@ function SplitList({ split, canOpen }: { split: FamilySplitSummary; canOpen: boo
                 </span>
                 {` · ${m.branchCode} · ${m.classLevelCode}${m.section ? ` ${m.section}` : ''}`}
                 {m.relation !== 'SIBLING' ? ` · ${intl.formatMessage(relationMessage(m.relation))}` : ''}
-                {/* The split summary has only the van flag, so only the van shows here */}
+                {/* The mode alone: this report carries no names. Older admissions fall back to the van flag. */}
                 {resolveTransportMode(m) ? ` · ${transportModeText(resolveTransportMode(m))}` : ''}
               </Typography>
             ))}
