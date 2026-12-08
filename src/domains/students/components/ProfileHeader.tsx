@@ -34,6 +34,7 @@ import { OldGrs } from '@/domains/studentMerge/components/OldGrs';
 import mergeMessages from '@/domains/studentMerge/messages';
 
 import { AssetViewer } from '@/components/Asset';
+import { PhoneVerifiedBadge } from '@/components/PhoneVerifiedBadge';
 
 import { Gender, Permission, StudentProfile, StudentProfileAdmission } from '@/providers/service/app.schemas';
 
@@ -158,6 +159,7 @@ export function ProfileHeader({ profile, current }: ProfileHeaderProps) {
               <Typography variant="body2" dir="ltr">
                 {[student.phone, student.alternatePhone].filter(Boolean).join(' · ')}
               </Typography>
+              <PhoneVerifiedBadge verifiedAt={student.phoneVerifiedAt} />
             </Stack>
             {latest && (
               <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>

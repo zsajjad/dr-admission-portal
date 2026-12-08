@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback } from 'react';
+import { ReactNode, useCallback } from 'react';
 
 import { useIntl } from 'react-intl';
 
-import { Chip, Tooltip } from '@mui/material';
+import { Chip, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 
 import { ClassLevelGroup, Gender, TransportMode } from '@/providers/service/app.schemas';
 
@@ -94,6 +94,93 @@ export function TransportModeChip({ mode, pickupPersonName }: TransportModeChipP
       {chip}
     </Tooltip>
   );
+}
+
+interface TransportModeSelectProps {
+  value: TransportMode | '';
+  onChange: (mode: TransportMode) => void;
+  /** The saved mode: it stays selectable even when the rules now reject it, and core only checks a change */
+  savedValue: TransportMode | '';
+  context: TransportContext;
+  label: ReactNode;
+  size?: 'small' | 'medium';
+  disabled?: boolean;
+}
+
+/**
+ * Van, on their own or parent pickup. Modes core would reject for this student are disabled with the reason, and
+ * a changed mode that breaks a rule shows it as an error (see `transportModeProblem`).
+ */
+export function TransportModeSelect({
+  value,
+  onChange,
+  savedValue,
+  context,
+  label,
+  size,
+  disabled,
+}: TransportModeSelectProps) {
+  const intl = useIntl();
+  const problem = value !== savedValue ? transportModeProblem(value, context) : undefined;
+
+  return (
+    <TextField
+      name="transportMode"
+      fullWidth
+      select
+      size={size}
+      value={value}
+      onChange={(e) => onChange(e.target.value as TransportMode)}
+      error={Boolean(problem)}
+      helperText={problem && intl.formatMessage(messages[problem])}
+      label={label}
+      disabled={disabled}
+    >
+      {savedValue === '' && (
+        <MenuItem value="" disabled>
+          {intl.formatMessage(messages.notAsked)}
+        </MenuItem>
+      )}
+      {TRANSPORT_MODES.map((mode) => {
+        const reason = transportModeProblem(mode, context);
+        return (
+          <MenuItem key={mode} value={mode} disabled={!!reason && mode !== savedValue}>
+            <Stack>
+              {intl.formatMessage(messages[mode])}
+              {reason && (
+                <Typography variant="caption" color="text.secondary">
+                  {intl.formatMessage(messages[reason])}
+                </Typography>
+              )}
+            </Stack>
+          </MenuItem>
+        );
+      })}
+    </TextField>
+  );
+}
+
+/** True when this mode, chosen instead of the saved one, would be rejected by core */
+export function hasTransportProblem(value: TransportMode | '', savedValue: TransportMode | '', context: TransportContext) {
+  return value !== savedValue && Boolean(transportModeProblem(value, context));
+}
+
+/**
+ * The transport fields of an update: only what changed, since core checks a named transportMode against the
+ * class and area and keeps the stored mode and collector when they are left out. An empty name clears it.
+ */
+export function transportChanges(
+  value: { transportMode: TransportMode | ''; pickupPersonName: string },
+  saved: { transportMode: TransportMode | ''; pickupPersonName: string },
+): { transportMode?: TransportMode; pickupPersonName?: string | null } {
+  const changes: { transportMode?: TransportMode; pickupPersonName?: string | null } = {};
+  const modeChanged = value.transportMode !== saved.transportMode;
+  const name = value.pickupPersonName.trim();
+  if (value.transportMode && modeChanged) changes.transportMode = value.transportMode;
+  if (value.transportMode === TransportMode.PARENT_PICKUP && (modeChanged || name !== saved.pickupPersonName)) {
+    changes.pickupPersonName = name || null;
+  }
+  return changes;
 }
 
 export { messages as transportModeMessages };

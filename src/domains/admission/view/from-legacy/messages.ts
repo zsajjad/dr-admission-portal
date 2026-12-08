@@ -188,9 +188,13 @@ export default defineMessages({
     id: `${scope}.lastYearClassLabel`,
     defaultMessage: 'Last Year Class',
   },
-  vanRequiredLabel: {
-    id: `${scope}.vanRequiredLabel`,
-    defaultMessage: 'Van Required',
+  transportModeLabel: {
+    id: `${scope}.transportModeLabel`,
+    defaultMessage: 'Transport',
+  },
+  pickupPersonNameLabel: {
+    id: `${scope}.pickupPersonNameLabel`,
+    defaultMessage: 'Who collects the student',
   },
   isMarriedLabel: {
     id: `${scope}.isMarriedLabel`,

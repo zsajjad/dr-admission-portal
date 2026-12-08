@@ -76,7 +76,8 @@
   "app.domains.students.finalized": "حتمی",
   "app.domains.students.notFinalized": "حتمی نہیں",
   "app.domains.students.van": "وین",
-  "app.domains.students.vanRequested": "وین کی درخواست",
+  "app.domains.students.transport": "آمد و رفت",
+  "app.domains.students.pickupPersonName": "بچے کو کون لینے آئے گا",
   "app.domains.students.vanTiflan": "وین نہیں (اطفال)",
   "app.domains.students.vanNoVanInArea": "اس علاقے میں وین نہیں",
   "app.domains.students.vanNoBoysVan": "اس علاقے میں لڑکوں کی وین نہیں",
@@ -955,5 +956,16 @@
   "app.components.DetailHeader.lastChanged": "آخری تبدیلی",
   "app.components.DetailHeader.by": "از {name}",
   "app.components.RowMenu.more": "مزید اقدامات",
-  "app.domains.admission.view.listing.printVerificationSlip": "تصدیقی سلپ پرنٹ کریں"
+  "app.domains.admission.view.listing.printVerificationSlip": "تصدیقی سلپ پرنٹ کریں",
+  "app.domains.admission.components.TransportMode.VAN": "وین",
+  "app.domains.admission.components.TransportMode.SELF": "خود آتے ہیں",
+  "app.domains.admission.components.TransportMode.PARENT_PICKUP": "والدین لینے آتے ہیں",
+  "app.domains.admission.components.TransportMode.notAsked": "نہیں پوچھا گیا",
+  "app.domains.admission.components.TransportMode.collectedBy": "لینے والے: {name}",
+  "app.domains.admission.components.TransportMode.vanNotForTiflan": "اطفال کی کلاسوں کے لیے وین نہیں",
+  "app.domains.admission.components.TransportMode.noBoysVan": "اس علاقے میں لڑکوں کی وین نہیں",
+  "app.domains.admission.components.TransportMode.noGirlsVan": "اس علاقے میں لڑکیوں کی وین نہیں",
+  "app.domains.admission.components.TransportMode.pickupNotForNasiran": "ناصران کی کلاسوں کے لیے والدین کا لینے آنا نہیں",
+  "app.components.PhoneVerifiedBadge.verifiedOn": "فون کی تصدیق {date}",
+  "app.components.PhoneVerifiedBadge.verifiedHint": "والدین نے {date} کو ویب سائٹ پر اس نمبر کی تصدیق کی"
 }

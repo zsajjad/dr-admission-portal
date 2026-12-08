@@ -19,6 +19,7 @@ import { DataNotFound } from '@/components/DataNotFound';
 import InfoTooltip from '@/components/DataTable/InfoTooltipColumn/Tooltip';
 import { DetailItem } from '@/components/DetailItem';
 import { DetailTooltipWrapper } from '@/components/DetailTooltipWrapper';
+import { PhoneVerifiedBadge } from '@/components/PhoneVerifiedBadge';
 import { DetailSkeleton } from '@/components/Skeleton/DetailSkeleton';
 
 import { KEYS } from '@/providers/constants/key';
@@ -76,7 +77,12 @@ export function AdmissionDetail({ admissionId }: { admissionId: string }) {
       },
       {
         label: 'phoneLabel',
-        value: admissionDetail?.student?.phone,
+        value: admissionDetail?.student?.phone ? (
+          <>
+            <span dir="ltr">{admissionDetail.student.phone}</span>{' '}
+            <PhoneVerifiedBadge verifiedAt={admissionDetail.student.phoneVerifiedAt} />
+          </>
+        ) : undefined,
       },
       {
         label: 'alternatePhoneLabel',

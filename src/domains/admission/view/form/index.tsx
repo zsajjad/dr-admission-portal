@@ -9,10 +9,10 @@ import { Alert, Checkbox, FormControlLabel, Grid, MenuItem, Stack, TextField, Ty
 
 import {
   PICKUP_NAME_MAX_LENGTH,
-  TRANSPORT_MODES,
+  TransportModeSelect,
+  hasTransportProblem,
   resolveTransportMode,
-  transportModeMessages,
-  transportModeProblem,
+  transportChanges,
 } from '@/domains/admission/components/TransportMode';
 
 import { AreaSelect } from '@/components/AreaSelect';
@@ -27,7 +27,6 @@ import {
   AssetsControllerUploadPublicType,
   Gender,
   TransportMode,
-  UpdateAdmissionDto,
 } from '@/providers/service/app.schemas';
 import { useAreaControllerFindAll } from '@/providers/service/area/area';
 
@@ -139,16 +138,8 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
       setStatus(null);
 
       if (editItem) {
-        // Send transport only when it changed: core checks a named transportMode against the class and area,
-        // and keeps the stored mode (and collector) when it's left out.
-        const modeChanged = values.transportMode !== initialValues.transportMode;
-        const pickupNameChanged = values.pickupPersonName.trim() !== initialValues.pickupPersonName;
-        const transport: Pick<UpdateAdmissionDto, 'transportMode' | 'pickupPersonName'> = {};
-        if (values.transportMode && modeChanged) transport.transportMode = values.transportMode;
-        if (values.transportMode === TransportMode.PARENT_PICKUP && (modeChanged || pickupNameChanged)) {
-          // An empty name clears it
-          transport.pickupPersonName = values.pickupPersonName.trim();
-        }
+        // Only the transport fields that changed (core checks a new mode against the class and area)
+        const transport = transportChanges(values, initialValues);
 
         const editMutationData = {
           data: {
@@ -207,8 +198,7 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
     [areasData?.data, values.areaId, editItem?.area],
   );
   const transportContext = { group: editItem?.classLevelGroup, gender: values.gender, area: selectedArea };
-  const transportChanged = values.transportMode !== initialValues.transportMode;
-  const transportProblem = transportChanged ? transportModeProblem(values.transportMode, transportContext) : undefined;
+  const transportProblem = hasTransportProblem(values.transportMode, initialValues.transportMode, transportContext);
 
   useEntityDetailHandler({
     data: editItem,
@@ -440,40 +430,14 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
-          <TextField
-            name="transportMode"
-            fullWidth
-            select
+          <TransportModeSelect
             value={values.transportMode}
-            onBlur={handleBlur}
-            onChange={handleChange}
-            error={Boolean(transportProblem)}
-            helperText={transportProblem && <FormattedMessage {...transportModeMessages[transportProblem]} />}
+            savedValue={initialValues.transportMode}
+            onChange={(mode) => setFieldValue('transportMode', mode)}
+            context={transportContext}
             label={<FormattedMessage {...messages.transportModeLabel} />}
             disabled={isSubmitting}
-          >
-            {initialValues.transportMode === '' && (
-              <MenuItem value="" disabled>
-                <FormattedMessage {...transportModeMessages.notAsked} />
-              </MenuItem>
-            )}
-            {TRANSPORT_MODES.map((mode) => {
-              const problem = transportModeProblem(mode, transportContext);
-              return (
-                // The saved mode stays selectable so the field still shows it
-                <MenuItem key={mode} value={mode} disabled={!!problem && mode !== initialValues.transportMode}>
-                  <Stack>
-                    <FormattedMessage {...transportModeMessages[mode]} />
-                    {problem && (
-                      <Typography variant="caption" color="text.secondary">
-                        <FormattedMessage {...transportModeMessages[problem]} />
-                      </Typography>
-                    )}
-                  </Stack>
-                </MenuItem>
-              );
-            })}
-          </TextField>
+          />
         </Grid>
         {values.transportMode === TransportMode.PARENT_PICKUP && (
           <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
@@ -520,7 +484,7 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
 
       <SubmitButton
         isSubmitting={isSubmitting}
-        disabled={!formik.dirty || Boolean(transportProblem)}
+        disabled={!formik.dirty || transportProblem}
         isEdit={!!editItem}
         messages={{
           create: messages.create,
