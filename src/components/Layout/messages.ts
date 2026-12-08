@@ -60,6 +60,10 @@ export default defineMessages({
     id: `${scope}.adminPermissions`,
     defaultMessage: 'Admin permissions',
   },
+  reminders: {
+    id: `${scope}.reminders`,
+    defaultMessage: 'Reminders',
+  },
   studentMerge: {
     id: `${scope}.studentMerge`,
     defaultMessage: 'Merge students',

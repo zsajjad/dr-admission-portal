@@ -37,6 +37,10 @@ export const routes = {
     listing: '/students',
     profile: (id: string) => `/students/${id}`,
   },
+  reminders: {
+    returning: '/reminders',
+    website: '/reminders?tab=website',
+  },
   studentMerge: {
     listing: '/students/merge',
     withRecord: (studentId: string) => `/students/merge?a=${studentId}`,
