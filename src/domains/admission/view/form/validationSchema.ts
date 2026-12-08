@@ -19,7 +19,8 @@ export const getAdmissionValidationSchema = ({ validationMessages }: ValidationA
     schoolName: Yup.string().optional(),
     schoolClass: Yup.string().optional(),
     lastYearClass: Yup.string().optional(),
-    vanRequired: Yup.boolean().optional(),
+    transportMode: Yup.string().optional(),
+    pickupPersonName: Yup.string().trim().max(100).optional(),
     isMarried: Yup.boolean().optional(),
     isWorking: Yup.boolean().optional(),
   });

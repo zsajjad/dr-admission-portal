@@ -10,6 +10,7 @@ import { Person as ProfileIcon } from '@mui/icons-material';
 import { Box, Button, Card, CardContent, Chip, Grid, Stack, Typography } from '@mui/material';
 
 import { PrintActions } from '@/domains/admission/components/PrintActions';
+import { resolveTransportMode, useTransportModeText } from '@/domains/admission/components/TransportMode';
 import studentMessages from '@/domains/students/messages';
 import { admissionStatusMessage, formatBirthDate, formatDateTime } from '@/domains/students/utils';
 import { VanChip } from '@/domains/van/components/VanChip';
@@ -130,6 +131,7 @@ export function AdmissionDetail({ admissionId }: { admissionId: string }) {
   }, [admissionDetail]);
 
   const intl = useIntl();
+  const transportModeText = useTransportModeText();
 
   const additionalFields: { value?: string | number | boolean; label: keyof typeof messages; isBoolean?: boolean }[] =
     useMemo(() => {
@@ -147,9 +149,8 @@ export function AdmissionDetail({ admissionId }: { admissionId: string }) {
           value: admissionDetail?.lastYearClass,
         },
         {
-          label: 'vanRequiredLabel',
-          value: admissionDetail?.vanRequired,
-          isBoolean: true,
+          label: 'transportModeLabel',
+          value: transportModeText(resolveTransportMode(admissionDetail), admissionDetail?.pickupPersonName),
         },
         {
           label: 'isMarriedLabel',
@@ -190,7 +191,7 @@ export function AdmissionDetail({ admissionId }: { admissionId: string }) {
             ]
           : []),
       ];
-    }, [admissionDetail, intl]);
+    }, [admissionDetail, intl, transportModeText]);
 
   const formattedMessages = {
     failToFetch: useFormattedMessage(messages.failToFetch),

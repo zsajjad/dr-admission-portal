@@ -60,6 +60,10 @@ export default defineMessages({
     id: `${scope}.vanColumnName`,
     defaultMessage: 'Van',
   },
+  transportColumnName: {
+    id: `${scope}.transportColumnName`,
+    defaultMessage: 'Transport',
+  },
   branchColumnName: {
     id: `${scope}.branchColumnName`,
     defaultMessage: 'Branch',

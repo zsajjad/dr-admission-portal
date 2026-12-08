@@ -29,6 +29,7 @@ import {
 import { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 
 import { AssetsDrawer } from '@/domains/admission/components/AssetsDrawer';
+import { TransportModeChip, resolveTransportMode } from '@/domains/admission/components/TransportMode';
 import { admissionStatusMessage } from '@/domains/students/utils';
 import { VanChip } from '@/domains/van/components/VanChip';
 
@@ -251,6 +252,7 @@ export function AdmissionListing() {
     statusColumnName: useFormattedMessage(messages.statusColumnName),
     classLevelColumnName: useFormattedMessage(messages.classLevelColumnName),
     vanColumnName: useFormattedMessage(messages.vanColumnName),
+    transportColumnName: useFormattedMessage(messages.transportColumnName),
     branchColumnName: useFormattedMessage(messages.branchColumnName),
     actionsColumnName: useFormattedMessage(messages.actionsColumnName),
     feePaidColumnName: useFormattedMessage(messages.feePaidColumnName),
@@ -520,6 +522,17 @@ export function AdmissionListing() {
         },
       },
       {
+        // How the student gets to class: van, on their own, or collected by a parent
+        field: 'transportMode',
+        headerName: formattedMessages.transportColumnName,
+        width: 130,
+        sortable: false,
+        filterable: false,
+        renderCell: (params) => (
+          <TransportModeChip mode={resolveTransportMode(params.row)} pickupPersonName={params.row.pickupPersonName} />
+        ),
+      },
+      {
         field: 'actions',
         headerName: formattedMessages.actionsColumnName,
         renderCell: (params) => {
@@ -630,6 +643,7 @@ export function AdmissionListing() {
       formattedMessages.feePaidColumnName,
       formattedMessages.classLevelColumnName,
       formattedMessages.vanColumnName,
+      formattedMessages.transportColumnName,
       formattedMessages.actionsColumnName,
       formattedMessages.printQRCode,
       formattedMessages.printSlip,

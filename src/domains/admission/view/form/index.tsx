@@ -1,11 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 
 import { format } from 'date-fns';
 import { useFormik } from 'formik';
 
 import { Alert, Checkbox, FormControlLabel, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
+
+import {
+  PICKUP_NAME_MAX_LENGTH,
+  TRANSPORT_MODES,
+  resolveTransportMode,
+  transportModeMessages,
+  transportModeProblem,
+} from '@/domains/admission/components/TransportMode';
 
 import { AreaSelect } from '@/components/AreaSelect';
 import { AssetUploader } from '@/components/Asset/Uploader';
@@ -14,7 +22,14 @@ import { FormSkeleton } from '@/components/Skeleton/FormSkeleton';
 import { SubmitButton } from '@/components/SubmitButton';
 
 import { useAdmissionsControllerUpdate } from '@/providers/service/admissions/admissions';
-import { Admission, AssetsControllerUploadPublicType, Gender } from '@/providers/service/app.schemas';
+import {
+  Admission,
+  AssetsControllerUploadPublicType,
+  Gender,
+  TransportMode,
+  UpdateAdmissionDto,
+} from '@/providers/service/app.schemas';
+import { useAreaControllerFindAll } from '@/providers/service/area/area';
 
 import { FormattedMessage, useFormattedMessage } from '@/theme/FormattedMessage';
 
@@ -46,7 +61,10 @@ interface FormValues {
   schoolName?: string;
   schoolClass?: string;
   lastYearClass?: string;
-  vanRequired: boolean;
+  /** Empty for older admissions where nobody was asked */
+  transportMode: TransportMode | '';
+  /** Who collects the student; only kept for PARENT_PICKUP */
+  pickupPersonName: string;
   isMarried: boolean;
   isWorking: boolean;
   identityProofAssetId?: string;
@@ -106,7 +124,8 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
     schoolName: editItem?.schoolName || '',
     schoolClass: editItem?.schoolClass || '',
     lastYearClass: editItem?.lastYearClass || '',
-    vanRequired: editItem?.vanRequired || false,
+    transportMode: resolveTransportMode(editItem) ?? '',
+    pickupPersonName: editItem?.pickupPersonName || '',
     isMarried: editItem?.isMarried || false,
     isWorking: editItem?.isWorking || false,
     identityProofAssetId: editItem?.student?.identityProofAssetId || undefined,
@@ -120,6 +139,17 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
       setStatus(null);
 
       if (editItem) {
+        // Send transport only when it changed: core checks a named transportMode against the class and area,
+        // and keeps the stored mode (and collector) when it's left out.
+        const modeChanged = values.transportMode !== initialValues.transportMode;
+        const pickupNameChanged = values.pickupPersonName.trim() !== initialValues.pickupPersonName;
+        const transport: Pick<UpdateAdmissionDto, 'transportMode' | 'pickupPersonName'> = {};
+        if (values.transportMode && modeChanged) transport.transportMode = values.transportMode;
+        if (values.transportMode === TransportMode.PARENT_PICKUP && (modeChanged || pickupNameChanged)) {
+          // An empty name clears it
+          transport.pickupPersonName = values.pickupPersonName.trim();
+        }
+
         const editMutationData = {
           data: {
             name: values.name,
@@ -135,7 +165,7 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
             schoolName: values.schoolName,
             schoolClass: values.schoolClass,
             lastYearClass: values.lastYearClass,
-            vanRequired: values.vanRequired,
+            ...transport,
             isMarried: values.isMarried,
             isWorking: values.isWorking,
             identityProofAssetId: values.identityProofAssetId,
@@ -163,6 +193,22 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
   });
 
   const { values, handleChange, handleBlur, handleSubmit, errors, touched, isSubmitting, setFieldValue } = formik;
+
+  // The van rules core applies to a new transport mode: no van for Tiflan or where the area has no van for the
+  // student's gender, no parent pickup for Nasiran. Areas come from the same cached query as AreaSelect.
+  const { data: areasData } = useAreaControllerFindAll(
+    { take: 100, branchId: values.branchId },
+    { query: { enabled: !!values.branchId } },
+  );
+  const selectedArea = useMemo(
+    () =>
+      areasData?.data?.find((a) => a.id === values.areaId) ??
+      (editItem?.area?.id === values.areaId ? editItem?.area : undefined),
+    [areasData?.data, values.areaId, editItem?.area],
+  );
+  const transportContext = { group: editItem?.classLevelGroup, gender: values.gender, area: selectedArea };
+  const transportChanged = values.transportMode !== initialValues.transportMode;
+  const transportProblem = transportChanged ? transportModeProblem(values.transportMode, transportContext) : undefined;
 
   useEntityDetailHandler({
     data: editItem,
@@ -394,17 +440,58 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
-          <FormControlLabel
-            control={
-              <Checkbox
-                name="vanRequired"
-                checked={values.vanRequired}
-                onChange={(e) => setFieldValue('vanRequired', e.target.checked)}
-              />
-            }
-            label={<FormattedMessage {...messages.vanRequiredLabel} />}
-          />
+          <TextField
+            name="transportMode"
+            fullWidth
+            select
+            value={values.transportMode}
+            onBlur={handleBlur}
+            onChange={handleChange}
+            error={Boolean(transportProblem)}
+            helperText={transportProblem && <FormattedMessage {...transportModeMessages[transportProblem]} />}
+            label={<FormattedMessage {...messages.transportModeLabel} />}
+            disabled={isSubmitting}
+          >
+            {initialValues.transportMode === '' && (
+              <MenuItem value="" disabled>
+                <FormattedMessage {...transportModeMessages.notAsked} />
+              </MenuItem>
+            )}
+            {TRANSPORT_MODES.map((mode) => {
+              const problem = transportModeProblem(mode, transportContext);
+              return (
+                // The saved mode stays selectable so the field still shows it
+                <MenuItem key={mode} value={mode} disabled={!!problem && mode !== initialValues.transportMode}>
+                  <Stack>
+                    <FormattedMessage {...transportModeMessages[mode]} />
+                    {problem && (
+                      <Typography variant="caption" color="text.secondary">
+                        <FormattedMessage {...transportModeMessages[problem]} />
+                      </Typography>
+                    )}
+                  </Stack>
+                </MenuItem>
+              );
+            })}
+          </TextField>
         </Grid>
+        {values.transportMode === TransportMode.PARENT_PICKUP && (
+          <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
+            <TextField
+              name="pickupPersonName"
+              fullWidth
+              autoComplete="off"
+              value={values.pickupPersonName}
+              onBlur={handleBlur}
+              onChange={handleChange}
+              inputProps={{ maxLength: PICKUP_NAME_MAX_LENGTH }}
+              helperText={touched.pickupPersonName && errors.pickupPersonName}
+              error={touched.pickupPersonName && Boolean(errors.pickupPersonName)}
+              label={<FormattedMessage {...messages.pickupPersonNameLabel} />}
+              disabled={isSubmitting}
+            />
+          </Grid>
+        )}
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
           <FormControlLabel
             control={
@@ -433,7 +520,7 @@ export function AdmissionForm({ editItem, isLoading, isEditMode = false }: Admis
 
       <SubmitButton
         isSubmitting={isSubmitting}
-        disabled={!formik.dirty}
+        disabled={!formik.dirty || Boolean(transportProblem)}
         isEdit={!!editItem}
         messages={{
           create: messages.create,
