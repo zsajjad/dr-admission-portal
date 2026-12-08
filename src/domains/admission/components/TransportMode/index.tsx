@@ -48,6 +48,7 @@ export function transportModeProblem(
       if (!areaHasVan) return gender === Gender.MALE ? 'noBoysVan' : 'noGirlsVan';
     }
   }
+  if (mode === TransportMode.SELF && group === ClassLevelGroup.TIFLAN) return 'selfNotForTiflan';
   if (mode === TransportMode.PARENT_PICKUP && group === ClassLevelGroup.NASIRAN) return 'pickupNotForNasiran';
   return undefined;
 }

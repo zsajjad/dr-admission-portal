@@ -965,6 +965,7 @@
   "app.domains.admission.components.TransportMode.vanNotForTiflan": "اطفال کی کلاسوں کے لیے وین نہیں",
   "app.domains.admission.components.TransportMode.noBoysVan": "اس علاقے میں لڑکوں کی وین نہیں",
   "app.domains.admission.components.TransportMode.noGirlsVan": "اس علاقے میں لڑکیوں کی وین نہیں",
+  "app.domains.admission.components.TransportMode.selfNotForTiflan": "اطفال خود نہیں آ سکتے: والدین یا سرپرست لائیں اور لے جائیں",
   "app.domains.admission.components.TransportMode.pickupNotForNasiran": "ناصران کی کلاسوں کے لیے والدین کا لینے آنا نہیں",
   "app.components.PhoneVerifiedBadge.verifiedOn": "فون کی تصدیق {date}",
   "app.components.PhoneVerifiedBadge.verifiedHint": "والدین نے {date} کو ویب سائٹ پر اس نمبر کی تصدیق کی"

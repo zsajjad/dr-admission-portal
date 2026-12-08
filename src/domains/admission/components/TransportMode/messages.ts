@@ -32,6 +32,10 @@ export default defineMessages({
     id: `${scope}.vanNotForTiflan`,
     defaultMessage: 'The van is not available for Tiflan classes',
   },
+  selfNotForTiflan: {
+    id: `${scope}.selfNotForTiflan`,
+    defaultMessage: 'Tiflan children cannot come on their own: a parent or guardian drops and collects them',
+  },
   noBoysVan: {
     id: `${scope}.noBoysVan`,
     defaultMessage: 'This area has no van for boys',
