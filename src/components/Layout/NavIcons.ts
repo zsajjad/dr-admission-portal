@@ -20,8 +20,6 @@ import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import FactCheckRoundedIcon from '@mui/icons-material/FactCheckRounded';
 import FamilyRestroomOutlinedIcon from '@mui/icons-material/FamilyRestroomOutlined';
 import FamilyRestroomRoundedIcon from '@mui/icons-material/FamilyRestroomRounded';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
-import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
 import GradingOutlinedIcon from '@mui/icons-material/GradingOutlined';
 import GradingRoundedIcon from '@mui/icons-material/GradingRounded';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
@@ -141,9 +139,5 @@ export const navIcons: Record<string, { filled: MuiIcon; outlined: MuiIcon }> = 
   resultRules: {
     filled: RuleRoundedIcon,
     outlined: RuleOutlinedIcon,
-  },
-  planningChat: {
-    filled: ForumRoundedIcon,
-    outlined: ForumOutlinedIcon,
   },
 };

@@ -22,7 +22,7 @@ interface NavGroupConfig {
 
 /** The side nav, in groups, in the order an admin meets them in a season. */
 const NAV_GROUPS: NavGroupConfig[] = [
-  { key: 'general', items: ['home', 'planningChat'] },
+  { key: 'general', items: ['home'] },
   {
     key: 'admissions',
     heading: navMessages.admissions,
