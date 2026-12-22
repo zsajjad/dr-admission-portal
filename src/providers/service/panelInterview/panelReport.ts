@@ -5,9 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 
-import { config } from '@/config';
-
-import service, { getAuthenticationToken } from '../../../services/index';
+import service from '../../../services/index';
 import type { PanelClassChoice } from './panelInterview.schemas';
 
 export type PanelGroupState = 'BENCH' | 'IN_ROOM' | 'DECIDED' | 'CANCELLED';
@@ -133,16 +131,14 @@ export function usePanelReportControllerCalibration(params: PanelReportParams, o
   });
 }
 
-/** Downloads the roster CSV (one row per seat) with the signed-in admin's token. */
+/** Downloads the roster CSV (one row per seat), through the portal's server like every other call. */
 export async function downloadPanelRosterCsv(params: PanelReportParams): Promise<void> {
-  const query = new URLSearchParams(clean(params) as Record<string, string>).toString();
-  const headers: Record<string, string> = { 'x-api-key': config.API_KEY ?? '', 'x-channel': 'APP_PORTAL' };
-  const token = getAuthenticationToken();
-  if (token) headers.Authorization = token;
-  const res = await fetch(`${config.PUBLIC_API_DOMAIN}/panel-interview/roster/export${query ? `?${query}` : ''}`, {
-    headers,
+  const res = await service<Response>({
+    url: '/panel-interview/roster/export',
+    method: 'GET',
+    params: clean(params),
+    responseType: 'blob',
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
