@@ -6123,7 +6123,7 @@
     },
     "/admissions/search/legacy": {
       "get": {
-        "description": "Exact matches only: a full mobile number (03XXXXXXXXX, +92…) or a full GR number. Returns at most 10 rows with the fields the admission form prefill needs. Rate limited to 30 requests per IP per 15 minutes.",
+        "description": "Exact matches only: a full mobile number (03XXXXXXXXX, +92\u2026) or a full GR number. Returns at most 10 rows with the fields the admission form prefill needs. Rate limited to 30 requests per IP per 15 minutes.",
         "operationId": "AdmissionsController_searchLegacy",
         "parameters": [
           {
@@ -6220,7 +6220,7 @@
             "x-channel": []
           }
         ],
-        "summary": "Find last year’s records by a full phone number or GR number (public)",
+        "summary": "Find last year\u2019s records by a full phone number or GR number (public)",
         "tags": [
           "Admissions"
         ]
@@ -6330,7 +6330,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "Search last year’s records with all fields (admin portal)",
+        "summary": "Search last year\u2019s records with all fields (admin portal)",
         "tags": [
           "Admissions"
         ]
@@ -7065,7 +7065,7 @@
             "x-proxy-secret": []
           }
         ],
-        "summary": "Find last year’s records by exact phone number or GR",
+        "summary": "Find last year\u2019s records by exact phone number or GR",
         "tags": [
           "Public Admissions"
         ]
@@ -7336,7 +7336,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "Look up to 2,000 GRs at once (old GRs resolved), with each student’s active admissions",
+        "summary": "Look up to 2,000 GRs at once (old GRs resolved), with each student\u2019s active admissions",
         "tags": [
           "Student Merge"
         ],
@@ -8290,7 +8290,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "Families, with each member’s admission in the session",
+        "summary": "Families, with each member\u2019s admission in the session",
         "tags": [
           "Families"
         ],
@@ -8302,7 +8302,7 @@
     },
     "/admin/families/search": {
       "get": {
-        "description": "Digits only (7+) is a phone: exact on 10 digits, else the end of the number. A GR (current or alias) finds its child. Letters (3+) match fathers’ and children’s names (normalized, similarity 80+). Matched children in a household give a HOUSEHOLD row with every current member; the rest are grouped into POSSIBLE rows by the STRONG rule (never across a \"not siblings\" pair). At most 200 matched children (`truncated`). 400 QUERY_TOO_SHORT.",
+        "description": "Digits only (7+) is a phone: exact on 10 digits, else the end of the number. A GR (current or alias) finds its child. Letters (3+) match fathers\u2019 and children\u2019s names (normalized, similarity 80+). Matched children in a household give a HOUSEHOLD row with every current member; the rest are grouped into POSSIBLE rows by the STRONG rule (never across a \"not siblings\" pair). At most 200 matched children (`truncated`). 400 QUERY_TOO_SHORT.",
         "operationId": "FamiliesController_search",
         "parameters": [
           {
@@ -8362,7 +8362,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "Find households by phone, GR, or father’s or child’s name",
+        "summary": "Find households by phone, GR, or father\u2019s or child\u2019s name",
         "tags": [
           "Families"
         ],
@@ -8609,7 +8609,7 @@
     },
     "/admin/families/students/{studentId}": {
       "get": {
-        "description": "The confirmed family with each member’s admission in the session, possible siblings with reasons, and possible duplicates (for the merge flow). A merged student ID shows its survivor.",
+        "description": "The confirmed family with each member\u2019s admission in the session, possible siblings with reasons, and possible duplicates (for the merge flow). A merged student ID shows its survivor.",
         "operationId": "FamiliesController_studentFamily",
         "parameters": [
           {
@@ -8669,7 +8669,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "A student’s family and possible siblings",
+        "summary": "A student\u2019s family and possible siblings",
         "tags": [
           "Families"
         ],
@@ -8681,7 +8681,7 @@
     },
     "/admin/families/confirm": {
       "post": {
-        "description": "Creates a family, adds one to the other’s family, or merges their two families. Clears a \"not siblings\" mark on the pair.",
+        "description": "Creates a family, adds one to the other\u2019s family, or merges their two families. Clears a \"not siblings\" mark on the pair.",
         "operationId": "FamiliesController_confirm",
         "parameters": [],
         "requestBody": {
@@ -8888,7 +8888,7 @@
             "x-portal-secret": []
           }
         ],
-        "summary": "A family with each member’s admission in the session",
+        "summary": "A family with each member\u2019s admission in the session",
         "tags": [
           "Families"
         ],
@@ -9538,7 +9538,7 @@
     },
     "/session-dashboard/returning-pool": {
       "get": {
-        "description": "**The pool** is every student who was admitted in the comparison session (an applied admission with\nthe fee paid, or finalized, or CONFIRMED, or with any recorded result), was not terminated there, and whose age this\nsession still has a class (session year − birth year − 1, the rule admissions use; 6 to 24 with the standard classes).\n\n**Returned** is a pool student with an applied admission in this session. A student is one person however many\nrecords they had: merged records and old GR numbers count as the same student.\n\nBranch and area are those of the comparison-session admission. Class, group and gender are what the student would be\nin this session by age. **Retention rate** is returned / pool.",
+        "description": "**The pool** is every student who was admitted in the comparison session (an applied admission with\nthe fee paid, or finalized, or CONFIRMED, or with any recorded result), was not terminated there, and whose age this\nsession still has a class (session year \u2212 birth year \u2212 1, the rule admissions use; 6 to 24 with the standard classes).\n\n**Returned** is a pool student with an applied admission in this session. A student is one person however many\nrecords they had: merged records and old GR numbers count as the same student.\n\nBranch and area are those of the comparison-session admission. Class, group and gender are what the student would be\nin this session by age. **Retention rate** is returned / pool.",
         "operationId": "SessionDashboardController_getReturningPool",
         "parameters": [
           {
@@ -12516,7 +12516,7 @@
     },
     "/public/family-auth/otp/request": {
       "post": {
-        "description": "Takes a phone or a GR number, never both. With a phone, the code is sent whether or not the number is known. With a GR (a scanned card), it goes to the number on that student’s record and only its last two digits come back. Error codes: OTP_DISABLED, INVALID_PHONE, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, SEND_FAILED, RATE_LIMITED.",
+        "description": "Takes a phone or a GR number, never both. With a phone, the code is sent whether or not the number is known. With a GR (a scanned card), it goes to the number on that student\u2019s record and only its last two digits come back. Error codes: OTP_DISABLED, INVALID_PHONE, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, SEND_FAILED, RATE_LIMITED.",
         "operationId": "FamilyAuthController_requestOtp",
         "parameters": [],
         "requestBody": {
@@ -12604,7 +12604,7 @@
     },
     "/public/family-auth/inbound/start": {
       "post": {
-        "description": "Returns a code and a wa.me link with the message typed. The number that sends the code is taken as verified; with a GR it must be a number on that student’s record. Error codes: INBOUND_DISABLED, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, RATE_LIMITED.",
+        "description": "Returns a code and a wa.me link with the message typed. The number that sends the code is taken as verified; with a GR it must be a number on that student\u2019s record. Error codes: INBOUND_DISABLED, INVALID_GR, NOT_FOUND, NEEDS_OFFICE, RATE_LIMITED.",
         "operationId": "FamilyAuthController_startInbound",
         "parameters": [],
         "requestBody": {
@@ -12684,7 +12684,7 @@
             "x-proxy-secret": []
           }
         ],
-        "summary": "Has the parent’s message arrived?",
+        "summary": "Has the parent\u2019s message arrived?",
         "tags": [
           "Public Family Auth"
         ]
@@ -12742,7 +12742,7 @@
           {
             "name": "x-family-session",
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "required": true,
             "schema": {
               "type": "string"
@@ -12790,7 +12790,7 @@
             "name": "x-family-session",
             "required": false,
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "schema": {
               "type": "string"
             }
@@ -19702,7 +19702,7 @@
         },
         "responses": {
           "201": {
-            "description": "PAYABLE → APPROVED; the trainer is notified",
+            "description": "PAYABLE \u2192 APPROVED; the trainer is notified",
             "content": {
               "application/json": {
                 "schema": {
@@ -20498,7 +20498,7 @@
             "name": "gr",
             "required": true,
             "in": "query",
-            "description": "A GR, current or old, as read from the card’s QR code",
+            "description": "A GR, current or old, as read from the card\u2019s QR code",
             "schema": {
               "example": "9221-0-12-000123",
               "type": "string"
@@ -20602,7 +20602,7 @@
         },
         "responses": {
           "201": {
-            "description": "State BENCH. `groupNo` left out: the lowest free number this evening (the desk’s nextGroupNo). A repeat requestId returns the same group.",
+            "description": "State BENCH. `groupNo` left out: the lowest free number this evening (the desk\u2019s nextGroupNo). A repeat requestId returns the same group.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20624,7 +20624,7 @@
             "description": "`code`: ADMISSION_NOT_FOUND with `gr`, or ROOM_NOT_FOUND"
           },
           "409": {
-            "description": "`code`: ALREADY_GROUPED or NOT_IN_BAND, with `gr`; BENCH_TAKEN; or GROUP_NO_TAKEN with `groupNo` (another group that isn’t cancelled has that number this evening in the branch)"
+            "description": "`code`: ALREADY_GROUPED or NOT_IN_BAND, with `gr`; BENCH_TAKEN; or GROUP_NO_TAKEN with `groupNo` (another group that isn\u2019t cancelled has that number this evening in the branch)"
           }
         },
         "security": [
@@ -20731,7 +20731,7 @@
             }
           },
           "400": {
-            "description": "`code`: INVALID_CLASS (not one of the seat’s classOptions: under 18, 9–12; 18 and over, 9–12 or N) or NOT_IN_GROUP, with `admissionId`"
+            "description": "`code`: INVALID_CLASS (not one of the seat\u2019s classOptions: under 18, 9\u201312; 18 and over, 9\u201312 or N) or NOT_IN_GROUP, with `admissionId`"
           },
           "401": {
             "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
@@ -21969,7 +21969,7 @@
                   },
                   "clientId": {
                     "type": "string",
-                    "description": "The app's key for the photo (8–64 of A-Z a-z 0-9 - _)"
+                    "description": "The app's key for the photo (8\u201364 of A-Z a-z 0-9 - _)"
                   },
                   "takenAt": {
                     "type": "string",
@@ -22819,7 +22819,7 @@
     },
     "/public/family/children": {
       "get": {
-        "description": "Children whose phone or alternate phone is the verified number, confirmed members of their households (not for a representative’s number), and children claimed in this session. First names only. Error codes: ADMISSIONS_CLOSED, NOT_FOUND (session), SESSION_INVALID, RATE_LIMITED.",
+        "description": "Children whose phone or alternate phone is the verified number, confirmed members of their households (not for a representative\u2019s number), and children claimed in this session. First names only. Error codes: ADMISSIONS_CLOSED, NOT_FOUND (session), SESSION_INVALID, RATE_LIMITED.",
         "operationId": "PublicFamilyController_children",
         "parameters": [
           {
@@ -22854,7 +22854,7 @@
           {
             "name": "x-family-session",
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "required": true,
             "schema": {
               "type": "string"
@@ -22895,13 +22895,13 @@
     },
     "/public/family/children/claim": {
       "post": {
-        "description": "Takes the returningToken from POST /public/admissions/returning/verify and adds that child to this session’s list. Error codes: INVALID (token not valid), SESSION_INVALID, RATE_LIMITED.",
+        "description": "Takes the returningToken from POST /public/admissions/returning/verify and adds that child to this session\u2019s list. Error codes: INVALID (token not valid), SESSION_INVALID, RATE_LIMITED.",
         "operationId": "PublicFamilyController_claim",
         "parameters": [
           {
             "name": "x-family-session",
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "required": true,
             "schema": {
               "type": "string"
@@ -22958,7 +22958,7 @@
           {
             "name": "x-family-session",
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "required": true,
             "schema": {
               "type": "string"
@@ -23022,7 +23022,7 @@
           {
             "name": "x-family-session",
             "in": "header",
-            "description": "The parent’s session token",
+            "description": "The parent\u2019s session token",
             "required": true,
             "schema": {
               "type": "string"
@@ -23055,379 +23055,9 @@
             "x-proxy-secret": []
           }
         ],
-        "summary": "The family’s admissions this session (“My admissions”)",
+        "summary": "The family\u2019s admissions this session (\u201cMy admissions\u201d)",
         "tags": [
           "Public Family"
-        ]
-      }
-    },
-    "/reports/chat": {
-      "post": {
-        "operationId": "ReportChatController_ask",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AskReportChatDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "A text/event-stream of the answer (see the endpoint description)"
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: reports.chat"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "reports.chat"
-        ]
-      }
-    },
-    "/reports/chat/usage": {
-      "get": {
-        "operationId": "ReportChatController_usage",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReportChatUsageResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: reports.chat"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "reports.chat"
-        ]
-      }
-    },
-    "/reports/chat/conversations": {
-      "get": {
-        "operationId": "ReportChatController_listConversations",
-        "parameters": [
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "description": "Number of records to skip",
-            "schema": {
-              "default": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "take",
-            "required": false,
-            "in": "query",
-            "description": "Number of records to take",
-            "schema": {
-              "default": 10,
-              "type": "number"
-            }
-          },
-          {
-            "name": "sortOrder",
-            "required": false,
-            "in": "query",
-            "description": "Sort direction",
-            "schema": {
-              "default": "asc",
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "includeInActive",
-            "required": false,
-            "in": "query",
-            "description": "Include deactivated records",
-            "schema": {
-              "default": false,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "description": "mine (default) or all (super admins only)",
-            "schema": {
-              "$ref": "#/components/schemas/ReportChatConversationScope"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListReportChatConversationsResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: reports.chat"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "reports.chat"
-        ]
-      }
-    },
-    "/reports/chat/conversations/{id}": {
-      "get": {
-        "operationId": "ReportChatController_getConversation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DetailReportChatConversationResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: reports.chat"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "reports.chat"
-        ]
-      }
-    },
-    "/reports/service-tokens": {
-      "post": {
-        "operationId": "ReportChatController_createServiceToken",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateReportServiceTokenDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateReportServiceTokenResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nSuper admins only"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "SUPER_ADMIN"
-        ]
-      },
-      "get": {
-        "operationId": "ReportChatController_listServiceTokens",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListReportServiceTokensResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nSuper admins only"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "SUPER_ADMIN"
-        ]
-      }
-    },
-    "/reports/service-tokens/{id}": {
-      "delete": {
-        "operationId": "ReportChatController_revokeServiceToken",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RevokeReportServiceTokenResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nSuper admins only"
-          }
-        },
-        "security": [
-          {
-            "x-api-key": []
-          },
-          {
-            "x-channel": []
-          },
-          {
-            "admin-jwt": []
-          },
-          {
-            "x-portal-secret": []
-          }
-        ],
-        "tags": [
-          "Reports chat"
-        ],
-        "x-permissions": [
-          "SUPER_ADMIN"
         ]
       }
     }
@@ -24898,7 +24528,6 @@
           "trainings.manage",
           "trainings.override",
           "trainings.payouts",
-          "reports.chat",
           "families.read",
           "families.manage",
           "families.remind",
@@ -27280,7 +26909,7 @@
             "deprecated": true
           },
           "transportMode": {
-            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student\u2019s gender; PARENT_PICKUP is rejected for Nasiran.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -28192,7 +27821,7 @@
           "name": {
             "type": "string",
             "description": "Class level display name",
-            "example": "طفلان ۱"
+            "example": "\u0637\u0641\u0644\u0627\u0646 \u06f1"
           },
           "expected": {
             "type": "number",
@@ -28734,7 +28363,7 @@
             "deprecated": true
           },
           "transportMode": {
-            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student\u2019s gender; PARENT_PICKUP is rejected for Nasiran.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -28880,11 +28509,11 @@
           },
           "phone": {
             "type": "string",
-            "description": "Full mobile number on last year’s record, e.g. 03001234567"
+            "description": "Full mobile number on last year\u2019s record, e.g. 03001234567"
           },
           "grNumber": {
             "type": "string",
-            "description": "GR number from last year’s card (typed or scanned)"
+            "description": "GR number from last year\u2019s card (typed or scanned)"
           }
         },
         "required": [
@@ -29044,7 +28673,7 @@
           },
           "suggestedSchoolClass": {
             "type": "string",
-            "description": "A guess at this year’s school class: last year’s plus one (\"Class 6\", \"6\" or \"6th\" give \"Class 7\"). Null when last year’s can’t be read. The family confirms or corrects it.",
+            "description": "A guess at this year\u2019s school class: last year\u2019s plus one (\"Class 6\", \"6\" or \"6th\" give \"Class 7\"). Null when last year\u2019s can\u2019t be read. The family confirms or corrects it.",
             "nullable": true
           },
           "vanRequired": {
@@ -29052,7 +28681,7 @@
             "description": "vanRequired: same as transportMode === VAN"
           },
           "transportMode": {
-            "description": "How the student got to class last time. Absent when it was never asked (older admissions that did not take the van), and when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked. The area’s van may still have changed; the create route checks.",
+            "description": "How the student got to class last time. Absent when it was never asked (older admissions that did not take the van), and when this year\u2019s class can\u2019t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked. The area\u2019s van may still have changed; the create route checks.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -29168,7 +28797,7 @@
             "deprecated": true
           },
           "transportMode": {
-            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student\u2019s gender; PARENT_PICKUP is rejected for Nasiran.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -29460,7 +29089,7 @@
             "deprecated": true
           },
           "transportMode": {
-            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student’s gender; PARENT_PICKUP is rejected for Nasiran.",
+            "description": "How the student gets to class. VAN is rejected for Tiflan and where the area has no van for the student\u2019s gender; PARENT_PICKUP is rejected for Nasiran.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -29588,7 +29217,7 @@
           },
           "viaAlias": {
             "type": "boolean",
-            "description": "The GR is an old one: show \"Old card. Current GR: …\""
+            "description": "The GR is an old one: show \"Old card. Current GR: \u2026\""
           },
           "student": {
             "$ref": "#/components/schemas/ResolvedStudentInfo"
@@ -29758,7 +29387,7 @@
           },
           "viaAlias": {
             "type": "boolean",
-            "description": "Found through an old GR (an alias): show \"Old card. Current GR: …\""
+            "description": "Found through an old GR (an alias): show \"Old card. Current GR: \u2026\""
           },
           "student": {
             "$ref": "#/components/schemas/GrLookupStudent"
@@ -32043,7 +31672,7 @@
           },
           "score": {
             "type": "number",
-            "description": "How well this child matched, 0–100"
+            "description": "How well this child matched, 0\u2013100"
           },
           "latest": {
             "description": "Empty when the child has no live admission",
@@ -32303,7 +31932,7 @@
           "pct": {
             "type": "number",
             "nullable": true,
-            "description": "total ÷ maxTotal, in percent (2 decimals)"
+            "description": "total \u00f7 maxTotal, in percent (2 decimals)"
           },
           "branchRank": {
             "type": "number",
@@ -33072,7 +32701,7 @@
           },
           "score": {
             "type": "number",
-            "description": "0–99, for ranking. STRONG 80–99, MEDIUM 60–79, WEAK 30–59"
+            "description": "0\u201399, for ranking. STRONG 80\u201399, MEDIUM 60\u201379, WEAK 30\u201359"
           },
           "reasons": {
             "type": "array",
@@ -33082,11 +32711,11 @@
           },
           "nameScore": {
             "type": "number",
-            "description": "Name similarity, 0–100"
+            "description": "Name similarity, 0\u2013100"
           },
           "fatherScore": {
             "type": "number",
-            "description": "Father name similarity, 0–100"
+            "description": "Father name similarity, 0\u2013100"
           },
           "outcome": {
             "allOf": [
@@ -33124,7 +32753,7 @@
           },
           "score": {
             "type": "number",
-            "description": "0–99"
+            "description": "0\u201399"
           },
           "reasons": {
             "type": "array",
@@ -33685,13 +33314,19 @@
           "identityProofAssetId": {
             "type": "string",
             "description": "The uploaded B-form or birth certificate"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "description": "Date of birth entered in the admission form, as a Karachi calendar day",
+            "example": "2018-03-12"
           }
         },
         "required": [
           "id",
           "grNumber",
           "name",
-          "fatherName"
+          "fatherName",
+          "dateOfBirth"
         ]
       },
       "VerificationBranch": {
@@ -35634,7 +35269,7 @@
           },
           "fromLegacyRecord": {
             "type": "boolean",
-            "description": "Prefilled from last year’s record"
+            "description": "Prefilled from last year\u2019s record"
           },
           "isActive": {
             "type": "boolean",
@@ -35828,7 +35463,7 @@
           },
           "grNumber": {
             "type": "string",
-            "description": "GR number, 9221-G-A-NNNNNN. Must be unused, and G must match the student’s gender."
+            "description": "GR number, 9221-G-A-NNNNNN. Must be unused, and G must match the student\u2019s gender."
           }
         },
         "required": [
@@ -38608,11 +38243,11 @@
         "properties": {
           "phone": {
             "type": "string",
-            "description": "The parent’s mobile number, e.g. 03001234567. Send this or `grNumber`, not both."
+            "description": "The parent\u2019s mobile number, e.g. 03001234567. Send this or `grNumber`, not both."
           },
           "grNumber": {
             "type": "string",
-            "description": "GR number from a scanned card. The code goes to the number on that student’s record."
+            "description": "GR number from a scanned card. The code goes to the number on that student\u2019s record."
           }
         }
       },
@@ -38635,7 +38270,7 @@
           },
           "whatsappNumber": {
             "type": "string",
-            "description": "The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.",
+            "description": "The foundation\u2019s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer \u201copen WhatsApp\u201d. Null when it isn\u2019t set.",
             "nullable": true,
             "example": "923001234567"
           }
@@ -38694,7 +38329,7 @@
         "properties": {
           "grNumber": {
             "type": "string",
-            "description": "GR number from a scanned card. The message must then come from a number on that student’s record."
+            "description": "GR number from a scanned card. The message must then come from a number on that student\u2019s record."
           }
         }
       },
@@ -38721,7 +38356,7 @@
           },
           "whatsappNumber": {
             "type": "string",
-            "description": "The foundation’s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer “open WhatsApp”. Null when it isn’t set.",
+            "description": "The foundation\u2019s WhatsApp number, digits only in international format (e.g. 923001234567), so the site can offer \u201copen WhatsApp\u201d. Null when it isn\u2019t set.",
             "nullable": true,
             "example": "923001234567"
           }
@@ -39528,7 +39163,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The message, ending with the family’s personal sign-in link"
+            "description": "The message, ending with the family\u2019s personal sign-in link"
           }
         },
         "required": [
@@ -40191,7 +39826,7 @@
           },
           "signature": {
             "type": "string",
-            "description": "ECDSA P-256 / SHA-256 over the UTF-8 challenge: raw 64-byte r‖s (IEEE P1363), base64url"
+            "description": "ECDSA P-256 / SHA-256 over the UTF-8 challenge: raw 64-byte r\u2016s (IEEE P1363), base64url"
           }
         },
         "required": [
@@ -40883,7 +40518,7 @@
           "letter": {
             "type": "string",
             "example": "A",
-            "description": "A–Z (or AA…). Unique per session, branch and class number, across both genders. Leave out to take the next free letter."
+            "description": "A\u2013Z (or AA\u2026). Unique per session, branch and class number, across both genders. Leave out to take the next free letter."
           },
           "name": {
             "type": "string"
@@ -41589,7 +41224,7 @@
           "sourceRef": {
             "type": "string",
             "example": "namaz-F-0012",
-            "description": "Sheet and row, enrollment ID, …"
+            "description": "Sheet and row, enrollment ID, \u2026"
           },
           "marks": {
             "type": "number",
@@ -42424,7 +42059,7 @@
           "interviewAverageRating": {
             "type": "number",
             "nullable": true,
-            "description": "Interview: mean rating, 1–5"
+            "description": "Interview: mean rating, 1\u20135"
           },
           "interviewNotes": {
             "type": "string",
@@ -42726,7 +42361,7 @@
             "description": "PKR for a tested but failed training"
           },
           "bands": {
-            "description": "PKR for a pass by score %; default 90→1000, 75→750, 50→500, 0→350",
+            "description": "PKR for a pass by score %; default 90\u21921000, 75\u2192750, 50\u2192500, 0\u2192350",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PayoutBandDto"
@@ -42797,7 +42432,7 @@
             "description": "PKR for a tested but failed training"
           },
           "bands": {
-            "description": "PKR for a pass by score %; default 90→1000, 75→750, 50→500, 0→350",
+            "description": "PKR for a pass by score %; default 90\u21921000, 75\u2192750, 50\u2192500, 0\u2192350",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PayoutBandDto"
@@ -43946,7 +43581,7 @@
           "RECORDED",
           "VOIDED"
         ],
-        "description": "Credits: PAYABLE → APPROVED → PART_PAID / PAID (from payments), or CANCELLED. Payments: RECORDED or VOIDED."
+        "description": "Credits: PAYABLE \u2192 APPROVED \u2192 PART_PAID / PAID (from payments), or CANCELLED. Payments: RECORDED or VOIDED."
       },
       "LedgerStudentEntity": {
         "type": "object",
@@ -44012,7 +43647,7 @@
             "description": "PKR. Payouts, ad hoc amounts and payments positive; adjustments either sign."
           },
           "status": {
-            "description": "Credits: PAYABLE → APPROVED → PART_PAID / PAID (from payments), or CANCELLED. Payments: RECORDED or VOIDED.",
+            "description": "Credits: PAYABLE \u2192 APPROVED \u2192 PART_PAID / PAID (from payments), or CANCELLED. Payments: RECORDED or VOIDED.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TrainerLedgerStatus"
@@ -44622,7 +44257,7 @@
           "age": {
             "type": "number",
             "nullable": true,
-            "description": "Age at this session’s admission; null when not admitted"
+            "description": "Age at this session\u2019s admission; null when not admitted"
           },
           "requiredBlockedBy": {
             "type": "string",
@@ -44732,7 +44367,7 @@
           },
           "sessionId": {
             "type": "string",
-            "description": "The session it counts from; defaults to the student’s current one"
+            "description": "The session it counts from; defaults to the student\u2019s current one"
           },
           "reason": {
             "type": "string",
@@ -45493,7 +45128,7 @@
             "description": "Average score % of the best attempt"
           },
           "distribution": {
-            "description": "Best scores in buckets 0–9, 10–19, … 90–100",
+            "description": "Best scores in buckets 0\u20139, 10\u201319, \u2026 90\u2013100",
             "type": "array",
             "items": {
               "type": "number"
@@ -46014,7 +45649,7 @@
           },
           "due": {
             "type": "number",
-            "description": "approved − paid"
+            "description": "approved \u2212 paid"
           }
         },
         "required": [
@@ -46549,7 +46184,7 @@
           "age": {
             "type": "number",
             "nullable": true,
-            "description": "Age at this session’s admission; null when not admitted"
+            "description": "Age at this session\u2019s admission; null when not admitted"
           },
           "required": {
             "description": "Trainings to train this session: never passed, or a failed recheck (what training.register enrolls)",
@@ -46822,7 +46457,7 @@
           },
           "data": {
             "type": "object",
-            "description": "grNumber, name, and per kind: attemptNo, marks (per training: scorePct, passed, payout, comment), payoutNow, nextStep, failedTrainingIds, trainings, payout, dueAt… RECHECK_FAILED: RecheckFailedNotificationDataDto ({ grNumber, name, trainings: [{ trainingId, code, name, nameUr, scorePct, comment }], joined })."
+            "description": "grNumber, name, and per kind: attemptNo, marks (per training: scorePct, passed, payout, comment), payoutNow, nextStep, failedTrainingIds, trainings, payout, dueAt\u2026 RECHECK_FAILED: RecheckFailedNotificationDataDto ({ grNumber, name, trainings: [{ trainingId, code, name, nameUr, scorePct, comment }], joined })."
           },
           "createdAt": {
             "format": "date-time",
@@ -47371,7 +47006,7 @@
           "groupTitle": {
             "type": "string",
             "example": "G",
-            "description": "Printed before a group number: \"G\" + 17 → \"G17\""
+            "description": "Printed before a group number: \"G\" + 17 \u2192 \"G17\""
           },
           "maxGroupSize": {
             "type": "number",
@@ -47674,7 +47309,7 @@
             "type": "string"
           },
           "grNumbers": {
-            "description": "Seat 1 (the panel’s left) first; 1 to maxGroupSize GRs",
+            "description": "Seat 1 (the panel\u2019s left) first; 1 to maxGroupSize GRs",
             "type": "array",
             "items": {
               "type": "string"
@@ -47688,7 +47323,7 @@
             "type": "number",
             "minimum": 1,
             "maximum": 999,
-            "description": "The number on the chits handed out (1..999). Left out: the desk’s nextGroupNo."
+            "description": "The number on the chits handed out (1..999). Left out: the desk\u2019s nextGroupNo."
           }
         },
         "required": [
@@ -47769,7 +47404,7 @@
         "properties": {
           "seatNo": {
             "type": "number",
-            "description": "1 is on the panel’s left"
+            "description": "1 is on the panel\u2019s left"
           },
           "admissionId": {
             "type": "string"
@@ -47810,7 +47445,7 @@
               "type": "string"
             },
             "nullable": true,
-            "description": "questionId → answer; null until the answers arrive"
+            "description": "questionId \u2192 answer; null until the answers arrive"
           },
           "lastYear": {
             "description": "Always present; band NEW for a first-year student",
@@ -47960,7 +47595,7 @@
             "type": "string"
           },
           "choice": {
-            "description": "One of the seat’s classOptions: under 18, 9–12; 18 and over, 9–12 or N",
+            "description": "One of the seat\u2019s classOptions: under 18, 9\u201312; 18 and over, 9\u201312 or N",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PanelClassChoice"
@@ -48045,7 +47680,7 @@
                 "type": "number"
               }
             },
-            "description": "admissionId → competencyId → 1..4"
+            "description": "admissionId \u2192 competencyId \u2192 1..4"
           },
           "picks": {
             "type": "object",
@@ -48346,7 +47981,7 @@
               "type": "number",
               "nullable": true
             },
-            "description": "competencyId → average rating"
+            "description": "competencyId \u2192 average rating"
           },
           "overall": {
             "type": "number",
@@ -48516,7 +48151,7 @@
           "url": {
             "type": "string",
             "description": "Relative to the API base: GET it with the admin headers (it is not a public link)",
-            "example": "/panel-interview/photos/2b0c…"
+            "example": "/panel-interview/photos/2b0c\u2026"
           },
           "takenAt": {
             "type": "string",
@@ -49147,7 +48782,7 @@
         "properties": {
           "seatNo": {
             "type": "number",
-            "description": "1 is on the panel’s left"
+            "description": "1 is on the panel\u2019s left"
           },
           "admissionId": {
             "type": "string"
@@ -50519,7 +50154,7 @@
           },
           "transportMode": {
             "nullable": true,
-            "description": "Last time’s answer. Null when never asked, or when this year’s class can’t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked.",
+            "description": "Last time\u2019s answer. Null when never asked, or when this year\u2019s class can\u2019t use it (a Tiflan child is never offered SELF or VAN; Nasiran never PARENT_PICKUP), so the family is asked.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -50583,7 +50218,7 @@
           },
           "nextClass": {
             "nullable": true,
-            "description": "This session’s class from the birth date; null for OVER_AGE and NEEDS_OFFICE",
+            "description": "This session\u2019s class from the birth date; null for OVER_AGE and NEEDS_OFFICE",
             "type": "object",
             "allOf": [
               {
@@ -50672,13 +50307,13 @@
           },
           "schoolName": {
             "type": "string",
-            "description": "What the family typed, or the picked school’s name"
+            "description": "What the family typed, or the picked school\u2019s name"
           },
           "schoolClass": {
             "type": "string"
           },
           "transportMode": {
-            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
+            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child\u2019s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -50700,7 +50335,7 @@
           },
           "ref": {
             "type": "string",
-            "description": "The child’s ref from GET /children or the claim"
+            "description": "The child\u2019s ref from GET /children or the claim"
           },
           "branchId": {
             "type": "string"
@@ -50729,13 +50364,13 @@
           },
           "schoolName": {
             "type": "string",
-            "description": "What the family typed, or the picked school’s name"
+            "description": "What the family typed, or the picked school\u2019s name"
           },
           "schoolClass": {
             "type": "string"
           },
           "transportMode": {
-            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child’s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
+            "description": "How the child gets to class. Tiflan children can only use PARENT_PICKUP: VAN or SELF for Tiflan is refused (VAN_NOT_AVAILABLE), as is VAN where the area has no van for the child\u2019s gender; PARENT_PICKUP is refused for Nasiran (PICKUP_NOT_AVAILABLE).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
@@ -50757,7 +50392,7 @@
           },
           "clientKey": {
             "type": "string",
-            "description": "The website’s own key for this child, echoed back in its result"
+            "description": "The website\u2019s own key for this child, echoed back in its result"
           },
           "name": {
             "type": "string",
@@ -50873,11 +50508,11 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "The returning child’s ref, as sent"
+            "description": "The returning child\u2019s ref, as sent"
           },
           "clientKey": {
             "type": "string",
-            "description": "The new child’s clientKey, as sent"
+            "description": "The new child\u2019s clientKey, as sent"
           },
           "outcome": {
             "allOf": [
@@ -51106,463 +50741,6 @@
         },
         "required": [
           "phoneLast2",
-          "data"
-        ]
-      },
-      "AskReportChatDto": {
-        "type": "object",
-        "properties": {
-          "question": {
-            "type": "string",
-            "description": "The question, in Urdu or English",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "conversationId": {
-            "type": "string",
-            "description": "Continue this conversation; leave out to start a new one"
-          }
-        },
-        "required": [
-          "question"
-        ]
-      },
-      "ReportChatUsage": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether the chat is set up on this server"
-          },
-          "model": {
-            "type": "string",
-            "description": "Claude model used"
-          },
-          "dailyLimit": {
-            "type": "number"
-          },
-          "usedToday": {
-            "type": "number"
-          },
-          "remainingToday": {
-            "type": "number"
-          },
-          "monthCostUsd": {
-            "type": "number",
-            "description": "Estimated spend this month (everyone), US dollars"
-          },
-          "monthlyCostCapUsd": {
-            "type": "number",
-            "description": "Monthly cap in US dollars; 0 means no cap"
-          },
-          "monthTokens": {
-            "type": "number"
-          },
-          "monthlyTokenCap": {
-            "type": "number",
-            "description": "Monthly token cap; 0 means no cap"
-          },
-          "monthlyCapReached": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled",
-          "model",
-          "dailyLimit",
-          "usedToday",
-          "remainingToday",
-          "monthCostUsd",
-          "monthlyCostCapUsd",
-          "monthTokens",
-          "monthlyTokenCap",
-          "monthlyCapReached"
-        ]
-      },
-      "ReportChatUsageResponseDto": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "Message of the action"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ReportChatUsage"
-          }
-        },
-        "required": [
-          "message",
-          "data"
-        ]
-      },
-      "ReportChatConversationScope": {
-        "type": "string",
-        "enum": [
-          "mine",
-          "all"
-        ]
-      },
-      "ReportChatConversation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string",
-            "description": "The first question, shortened"
-          },
-          "adminUserId": {
-            "type": "string"
-          },
-          "adminUserName": {
-            "type": "string",
-            "description": "Owner name (super admins viewing everyone’s conversations)"
-          },
-          "questions": {
-            "type": "number",
-            "description": "Questions asked in the conversation"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "adminUserId",
-          "questions",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "ListReportChatConversationsResponseDto": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "number",
-            "description": "Total number of records"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportChatConversation"
-            }
-          }
-        },
-        "required": [
-          "count",
-          "data"
-        ]
-      },
-      "ReportChatLookup": {
-        "type": "object",
-        "properties": {
-          "tool": {
-            "type": "string",
-            "description": "Tool name, e.g. admissions_report"
-          },
-          "input": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The input Claude gave the tool"
-          },
-          "filters": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The filters applied, including defaults such as the latest session"
-          },
-          "rows": {
-            "type": "number",
-            "description": "Rows returned"
-          },
-          "suppressedRows": {
-            "type": "number",
-            "description": "Rows hidden because their group had fewer than 5 students"
-          },
-          "error": {
-            "type": "string",
-            "description": "Why the call failed"
-          }
-        },
-        "required": [
-          "tool",
-          "input",
-          "rows",
-          "suppressedRows"
-        ]
-      },
-      "ReportChatTurn": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "seq": {
-            "type": "number"
-          },
-          "question": {
-            "type": "string"
-          },
-          "answer": {
-            "type": "string",
-            "description": "The answer (Markdown)"
-          },
-          "status": {
-            "type": "string",
-            "description": "pending, ok, error or refused"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "lookups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportChatLookup"
-            }
-          },
-          "model": {
-            "type": "string"
-          },
-          "inputTokens": {
-            "type": "number"
-          },
-          "outputTokens": {
-            "type": "number"
-          },
-          "cacheReadTokens": {
-            "type": "number"
-          },
-          "cacheWriteTokens": {
-            "type": "number"
-          },
-          "costUsd": {
-            "type": "number",
-            "description": "Estimated cost in US dollars"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "completedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "seq",
-          "question",
-          "status",
-          "lookups",
-          "inputTokens",
-          "outputTokens",
-          "cacheReadTokens",
-          "cacheWriteTokens",
-          "costUsd",
-          "createdAt"
-        ]
-      },
-      "ReportChatConversationDetail": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string",
-            "description": "The first question, shortened"
-          },
-          "adminUserId": {
-            "type": "string"
-          },
-          "adminUserName": {
-            "type": "string",
-            "description": "Owner name (super admins viewing everyone’s conversations)"
-          },
-          "questions": {
-            "type": "number",
-            "description": "Questions asked in the conversation"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "canContinue": {
-            "type": "boolean",
-            "description": "Whether the signed-in admin can ask more in this conversation"
-          },
-          "turns": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportChatTurn"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "adminUserId",
-          "questions",
-          "createdAt",
-          "updatedAt",
-          "canContinue",
-          "turns"
-        ]
-      },
-      "DetailReportChatConversationResponseDto": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "Message of the action"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ReportChatConversationDetail"
-          }
-        },
-        "required": [
-          "message",
-          "data"
-        ]
-      },
-      "CreateReportServiceTokenDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "What the token is for, e.g. \"Planning VM (WhatsApp bridge)\"",
-            "maxLength": 100
-          },
-          "dailyCallLimit": {
-            "type": "number",
-            "description": "Tool calls allowed per day",
-            "default": 200,
-            "minimum": 1,
-            "maximum": 5000
-          },
-          "perMinuteLimit": {
-            "type": "number",
-            "description": "Requests allowed per minute",
-            "default": 20,
-            "minimum": 1,
-            "maximum": 120
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "ReportServiceToken": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "description": "What the token is for, e.g. \"Planning VM (WhatsApp bridge)\""
-          },
-          "tokenPrefix": {
-            "type": "string",
-            "description": "The first characters of the token, to recognize it"
-          },
-          "dailyCallLimit": {
-            "type": "number",
-            "description": "Tool calls allowed per day (Karachi time)"
-          },
-          "perMinuteLimit": {
-            "type": "number",
-            "description": "Requests allowed per minute"
-          },
-          "createdById": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "revokedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "lastUsedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "tokenPrefix",
-          "dailyCallLimit",
-          "perMinuteLimit",
-          "createdById",
-          "createdAt"
-        ]
-      },
-      "CreateReportServiceTokenResponseDto": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "Message of the action"
-          },
-          "token": {
-            "type": "string",
-            "description": "The token. Shown only now: it is stored hashed and cannot be shown again."
-          },
-          "data": {
-            "$ref": "#/components/schemas/ReportServiceToken"
-          }
-        },
-        "required": [
-          "message",
-          "token",
-          "data"
-        ]
-      },
-      "ListReportServiceTokensResponseDto": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "number",
-            "description": "Total number of records"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportServiceToken"
-            }
-          }
-        },
-        "required": [
-          "count",
-          "data"
-        ]
-      },
-      "RevokeReportServiceTokenResponseDto": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "Message of the action"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ReportServiceToken"
-          }
-        },
-        "required": [
-          "message",
           "data"
         ]
       }

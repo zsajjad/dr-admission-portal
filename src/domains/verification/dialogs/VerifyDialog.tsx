@@ -57,15 +57,16 @@ interface VerifyDialogProps {
   onClose: () => void;
 }
 
-type Phase = 'type' | 'mismatch' | 'unclear' | 'done';
+type Phase = 'confirm' | 'type' | 'mismatch' | 'unclear' | 'done';
 type Flash = { tone: 'success' | 'info'; text: string } | null;
 
 const EMPTY: DobParts = { day: '', month: '', year: '' };
 const UNCLEAR_REASONS = ['unclearBlurred', 'unclearNoDob', 'unclearWrongDoc', 'unclearOtherChild'] as const;
 
 /**
- * One application at a time: the document large on one side, the birth date typed blind on the
- * other. A match verifies and moves on; a mismatch shows both dates and what a correction would do.
+ * One application at a time: the document large on one side, the birth date from the form on the
+ * other. Staff confirm it matches, or type the date from the document; a different date shows both
+ * dates and what a correction would do.
  */
 export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: VerifyDialogProps) {
   const intl = useIntl();
@@ -74,12 +75,13 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
   const [index, setIndex] = useState(startAt);
   const [parts, setParts] = useState<DobParts>(EMPTY);
   const [problem, setProblem] = useState<DobProblem | null>(null);
-  const [phase, setPhase] = useState<Phase>('type');
+  const [phase, setPhase] = useState<Phase>('confirm');
   const [result, setResult] = useState<{ typed: string; check: CheckAdmissionVerificationResponseDto } | null>(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [flash, setFlash] = useState<Flash>(null);
   const dayRef = useRef<HTMLInputElement>(null);
+  const matchesRef = useRef<HTMLButtonElement>(null);
 
   const check = useAdmissionVerificationControllerCheck();
   const verify = useAdmissionVerificationControllerVerify();
@@ -100,14 +102,14 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
   const row = rows[index];
   const name = row?.student.name ?? '';
 
-  function reset() {
+  function reset(next: 'confirm' | 'type' = 'confirm') {
     setParts(EMPTY);
     setProblem(null);
-    setPhase('type');
+    setPhase(next);
     setResult(null);
     setNote('');
     setError('');
-    requestAnimationFrame(() => dayRef.current?.focus());
+    requestAnimationFrame(() => (next === 'type' ? dayRef : matchesRef).current?.focus());
   }
 
   const advance = (next: Flash) => {
@@ -156,6 +158,18 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
         return;
       }
       await verify.mutateAsync({ admissionId: row.admissionId, data: { dateOfBirth: parsed.value } });
+      advance({ tone: 'success', text: intl.formatMessage(messages.verified, { name }) });
+    } catch (e) {
+      onFailure(e);
+    }
+  };
+
+  /** The date on the form is the one on the document. */
+  const onMatches = async () => {
+    if (!row || busy) return;
+    setError('');
+    try {
+      await verify.mutateAsync({ admissionId: row.admissionId, data: { dateOfBirth: row.student.dateOfBirth } });
       advance({ tone: 'success', text: intl.formatMessage(messages.verified, { name }) });
     } catch (e) {
       onFailure(e);
@@ -280,6 +294,43 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
                 </Stack>
               </Box>
 
+              {phase === 'confirm' && (
+                <Stack spacing={1.5}>
+                  <Box>
+                    <Typography variant="subtitle2">
+                      <FormattedMessage {...messages.dobOnForm} />
+                    </Typography>
+                    <Typography variant="h4" dir="ltr" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+                      {showDay(row.student.dateOfBirth)}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      <FormattedMessage {...messages.compareHint} />
+                    </Typography>
+                  </Box>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Button
+                      ref={matchesRef}
+                      variant="contained"
+                      onClick={() => void onMatches()}
+                      disabled={busy}
+                      autoFocus
+                    >
+                      <FormattedMessage {...messages.matches} />
+                    </Button>
+                    <Button variant="outlined" onClick={() => reset('type')} disabled={busy}>
+                      <FormattedMessage {...messages.doesNotMatch} />
+                    </Button>
+                    <Button onClick={() => advance(null)} disabled={busy}>
+                      <FormattedMessage {...messages.skip} />
+                    </Button>
+                    <Box sx={{ flex: 1 }} />
+                    <Button color="warning" onClick={() => setPhase('unclear')} disabled={busy}>
+                      <FormattedMessage {...messages.unclear} />
+                    </Button>
+                  </Stack>
+                </Stack>
+              )}
+
               {phase === 'type' && (
                 <Stack spacing={1.5}>
                   <Typography variant="subtitle2">
@@ -305,12 +356,8 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
                     <Button variant="contained" onClick={() => void onCheck()} disabled={busy}>
                       <FormattedMessage {...messages.check} />
                     </Button>
-                    <Button onClick={() => advance(null)} disabled={busy}>
-                      <FormattedMessage {...messages.skip} />
-                    </Button>
-                    <Box sx={{ flex: 1 }} />
-                    <Button color="warning" onClick={() => setPhase('unclear')} disabled={busy}>
-                      <FormattedMessage {...messages.unclear} />
+                    <Button onClick={() => reset()} disabled={busy}>
+                      <FormattedMessage {...messages.back} />
                     </Button>
                   </Stack>
                 </Stack>
@@ -323,7 +370,7 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
                   groupName={groupName}
                   busy={busy}
                   onCorrect={() => void onCorrect()}
-                  onRetype={reset}
+                  onRetype={() => reset('type')}
                 />
               )}
 
@@ -362,7 +409,7 @@ export function VerifyDialog({ rows: initialRows, startAt, open, onClose }: Veri
                     >
                       <FormattedMessage {...messages.sendToManual} />
                     </Button>
-                    <Button onClick={reset} disabled={busy}>
+                    <Button onClick={() => reset()} disabled={busy}>
                       <FormattedMessage {...messages.cancel} />
                     </Button>
                   </Stack>

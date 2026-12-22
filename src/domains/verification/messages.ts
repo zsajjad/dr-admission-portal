@@ -10,7 +10,7 @@ export default defineMessages({
   intro: {
     id: `${scope}.intro`,
     defaultMessage:
-      "Open each application, read the birth date off the B-form or birth certificate and type it. If it matches the record, the admission is verified. If it doesn't, you'll see both dates before you correct it.",
+      "Open each application and compare the birth date on the form with the B-form or birth certificate. If they match, verify it. If they don't, type the date from the document and you'll see both dates before you correct it.",
   },
   tabTO_VERIFY: { id: `${scope}.tabTO_VERIFY`, defaultMessage: 'To verify' },
   tabMANUAL: { id: `${scope}.tabMANUAL`, defaultMessage: 'Manual check' },
@@ -31,6 +31,8 @@ export default defineMessages({
   start: { id: `${scope}.start`, defaultMessage: 'Start verifying' },
   noRows: { id: `${scope}.noRows`, defaultMessage: 'Nothing here. Well done.' },
 
+  colDob: { id: `${scope}.colDob`, defaultMessage: 'Birth date (form)' },
+  loadFailed: { id: `${scope}.loadFailed`, defaultMessage: "Couldn't load the list. See the error above." },
   colApplied: { id: `${scope}.colApplied`, defaultMessage: 'Applied' },
   colStudent: { id: `${scope}.colStudent`, defaultMessage: 'Student' },
   colGr: { id: `${scope}.colGr`, defaultMessage: 'GR' },
@@ -46,6 +48,14 @@ export default defineMessages({
   noDocument: { id: `${scope}.noDocument`, defaultMessage: 'No document uploaded' },
   fatherName: { id: `${scope}.fatherName`, defaultMessage: 'Father' },
   dobOnDocument: { id: `${scope}.dobOnDocument`, defaultMessage: 'Birth date on the document' },
+  dobOnForm: { id: `${scope}.dobOnForm`, defaultMessage: 'Birth date on the form' },
+  compareHint: {
+    id: `${scope}.compareHint`,
+    defaultMessage: 'Check it against the date on the document: day, month and year.',
+  },
+  matches: { id: `${scope}.matches`, defaultMessage: 'Matches the document' },
+  doesNotMatch: { id: `${scope}.doesNotMatch`, defaultMessage: "Doesn't match" },
+  back: { id: `${scope}.back`, defaultMessage: 'Back' },
   day: { id: `${scope}.day`, defaultMessage: 'Day' },
   month: { id: `${scope}.month`, defaultMessage: 'Month' },
   year: { id: `${scope}.year`, defaultMessage: 'Year' },

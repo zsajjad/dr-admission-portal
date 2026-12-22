@@ -27,6 +27,7 @@ import { extractNetworkError } from '@/utils/extractNetworkError';
 
 import { VerifyDialog } from '../dialogs/VerifyDialog';
 import messages from '../messages';
+import { showDay } from '../rules';
 
 const TABS = [VerificationQueueTab.TO_VERIFY, VerificationQueueTab.MANUAL, VerificationQueueTab.NO_DOCUMENT];
 
@@ -65,6 +66,8 @@ export function VerificationView() {
     branch: useFormattedMessage(messages.branch),
     search: useFormattedMessage(messages.search),
     noRows: useFormattedMessage(messages.noRows),
+    loadFailed: useFormattedMessage(messages.loadFailed),
+    dob: useFormattedMessage(messages.colDob),
   };
 
   const columns: GridColDef<AdmissionVerification>[] = useMemo(
@@ -97,6 +100,13 @@ export function VerificationView() {
         width: 180,
         sortable: false,
         renderCell: ({ row }) => <span dir="ltr">{row.student.grNumber}</span>,
+      },
+      {
+        field: 'dateOfBirth',
+        headerName: text.dob,
+        width: 130,
+        sortable: false,
+        renderCell: ({ row }) => <span dir="ltr">{showDay(row.student.dateOfBirth)}</span>,
       },
       {
         field: 'classLevel',
@@ -148,7 +158,7 @@ export function VerificationView() {
           ]
         : []),
     ],
-    [text.applied, text.student, text.gr, text.cls, text.note, tab],
+    [text.applied, text.student, text.gr, text.dob, text.cls, text.note, tab],
   );
 
   return (
@@ -255,7 +265,7 @@ export function VerificationView() {
           setStartAt(rows.findIndex((r) => r.admissionId === (params.row as AdmissionVerification).admissionId));
         }}
         getRowHeight={() => 'auto'}
-        noDataFound={text.noRows}
+        noDataFound={isError ? text.loadFailed : text.noRows}
         disableColumnFilter
       />
 

@@ -538,7 +538,6 @@ export const Permission = {
   trainingsmanage: 'trainings.manage',
   trainingsoverride: 'trainings.override',
   trainingspayouts: 'trainings.payouts',
-  reportschat: 'reports.chat',
   familiesread: 'families.read',
   familiesmanage: 'families.manage',
   familiesremind: 'families.remind',
@@ -3767,6 +3766,8 @@ export interface VerificationStudent {
   fatherName: string;
   /** The uploaded B-form or birth certificate */
   identityProofAssetId?: string;
+  /** Date of birth entered in the admission form, as a Karachi calendar day */
+  dateOfBirth: string;
 }
 
 export interface VerificationBranch {
@@ -10464,192 +10465,6 @@ export interface ListFamilyAdmissionsResponseDto {
   data: FamilyAdmission[];
 }
 
-export interface AskReportChatDto {
-  /**
-   * The question, in Urdu or English
-   * @minLength 1
-   * @maxLength 2000
-   */
-  question: string;
-  /** Continue this conversation; leave out to start a new one */
-  conversationId?: string;
-}
-
-export interface ReportChatUsage {
-  /** Whether the chat is set up on this server */
-  enabled: boolean;
-  /** Claude model used */
-  model: string;
-  dailyLimit: number;
-  usedToday: number;
-  remainingToday: number;
-  /** Estimated spend this month (everyone), US dollars */
-  monthCostUsd: number;
-  /** Monthly cap in US dollars; 0 means no cap */
-  monthlyCostCapUsd: number;
-  monthTokens: number;
-  /** Monthly token cap; 0 means no cap */
-  monthlyTokenCap: number;
-  monthlyCapReached: boolean;
-}
-
-export interface ReportChatUsageResponseDto {
-  /** Message of the action */
-  message: string;
-  data: ReportChatUsage;
-}
-
-export type ReportChatConversationScope =
-  (typeof ReportChatConversationScope)[keyof typeof ReportChatConversationScope];
-
-export const ReportChatConversationScope = {
-  mine: 'mine',
-  all: 'all',
-} as const;
-
-export interface ReportChatConversation {
-  id: string;
-  /** The first question, shortened */
-  title: string;
-  adminUserId: string;
-  /** Owner name (super admins viewing everyone’s conversations) */
-  adminUserName?: string;
-  /** Questions asked in the conversation */
-  questions: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ListReportChatConversationsResponseDto {
-  /** Total number of records */
-  count: number;
-  data: ReportChatConversation[];
-}
-
-/**
- * The input Claude gave the tool
- */
-export type ReportChatLookupInput = { [key: string]: unknown };
-
-/**
- * The filters applied, including defaults such as the latest session
- */
-export type ReportChatLookupFilters = { [key: string]: unknown };
-
-export interface ReportChatLookup {
-  /** Tool name, e.g. admissions_report */
-  tool: string;
-  /** The input Claude gave the tool */
-  input: ReportChatLookupInput;
-  /** The filters applied, including defaults such as the latest session */
-  filters?: ReportChatLookupFilters;
-  /** Rows returned */
-  rows: number;
-  /** Rows hidden because their group had fewer than 5 students */
-  suppressedRows: number;
-  /** Why the call failed */
-  error?: string;
-}
-
-export interface ReportChatTurn {
-  id: string;
-  seq: number;
-  question: string;
-  /** The answer (Markdown) */
-  answer?: string;
-  /** pending, ok, error or refused */
-  status: string;
-  errorCode?: string;
-  lookups: ReportChatLookup[];
-  model?: string;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  cacheWriteTokens: number;
-  /** Estimated cost in US dollars */
-  costUsd: number;
-  createdAt: string;
-  completedAt?: string;
-}
-
-export interface ReportChatConversationDetail {
-  id: string;
-  /** The first question, shortened */
-  title: string;
-  adminUserId: string;
-  /** Owner name (super admins viewing everyone’s conversations) */
-  adminUserName?: string;
-  /** Questions asked in the conversation */
-  questions: number;
-  createdAt: string;
-  updatedAt: string;
-  /** Whether the signed-in admin can ask more in this conversation */
-  canContinue: boolean;
-  turns: ReportChatTurn[];
-}
-
-export interface DetailReportChatConversationResponseDto {
-  /** Message of the action */
-  message: string;
-  data: ReportChatConversationDetail;
-}
-
-export interface CreateReportServiceTokenDto {
-  /**
-   * What the token is for, e.g. "Planning VM (WhatsApp bridge)"
-   * @maxLength 100
-   */
-  name: string;
-  /**
-   * Tool calls allowed per day
-   * @minimum 1
-   * @maximum 5000
-   */
-  dailyCallLimit?: number;
-  /**
-   * Requests allowed per minute
-   * @minimum 1
-   * @maximum 120
-   */
-  perMinuteLimit?: number;
-}
-
-export interface ReportServiceToken {
-  id: string;
-  /** What the token is for, e.g. "Planning VM (WhatsApp bridge)" */
-  name: string;
-  /** The first characters of the token, to recognize it */
-  tokenPrefix: string;
-  /** Tool calls allowed per day (Karachi time) */
-  dailyCallLimit: number;
-  /** Requests allowed per minute */
-  perMinuteLimit: number;
-  createdById: string;
-  createdAt: string;
-  revokedAt?: string;
-  lastUsedAt?: string;
-}
-
-export interface CreateReportServiceTokenResponseDto {
-  /** Message of the action */
-  message: string;
-  /** The token. Shown only now: it is stored hashed and cannot be shown again. */
-  token: string;
-  data: ReportServiceToken;
-}
-
-export interface ListReportServiceTokensResponseDto {
-  /** Total number of records */
-  count: number;
-  data: ReportServiceToken[];
-}
-
-export interface RevokeReportServiceTokenResponseDto {
-  /** Message of the action */
-  message: string;
-  data: ReportServiceToken;
-}
-
 export type AssetsControllerUploadPublicParams = {
   type: AssetsControllerUploadPublicType;
   /** Category of the asset */
@@ -12433,25 +12248,4 @@ export type StaffSyncReviewControllerFindAllSortBy =
 export const StaffSyncReviewControllerFindAllSortBy = {
   receivedAt: 'receivedAt',
   clientTime: 'clientTime',
-} as const;
-
-export type ReportChatControllerListConversationsParams = {
-  /** Number of records to skip */
-  skip?: number;
-  /** Number of records to take */
-  take?: number;
-  /** Sort direction */
-  sortOrder?: ReportChatControllerListConversationsSortOrder;
-  /** Include deactivated records */
-  includeInActive?: boolean;
-  /** mine (default) or all (super admins only) */
-  scope?: ReportChatConversationScope;
-};
-
-export type ReportChatControllerListConversationsSortOrder =
-  (typeof ReportChatControllerListConversationsSortOrder)[keyof typeof ReportChatControllerListConversationsSortOrder];
-
-export const ReportChatControllerListConversationsSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
