@@ -21,6 +21,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ChatFamilyReminderDto,
+  ChatFamilyReminderResponseDto,
   FamilyRemindersControllerFindAllParams,
   FamilyRemindersControllerReturningParams,
   ListFamilyRemindersResponseDto,
@@ -375,4 +377,81 @@ export const useFamilyRemindersControllerSend = <TError = void, TContext = unkno
   TContext
 > => {
   return useMutation(getFamilyRemindersControllerSendMutationOptions(options), queryClient);
+};
+/**
+ * Free: nothing goes through Meta. The number is checked as for a send (still listed, not opted out, at least 48 hours since its last reminder, at most 3 per session) and the reminder is saved at once. 404 REMINDER_NOT_LISTED. 400 REMINDER_OPTED_OUT, REMINDER_TOO_SOON, REMINDER_LIMIT_REACHED, SITE_URL_NOT_SET.
+ * @summary The reminder as text, with a personal sign-in link, for staff to send one number from their own WhatsApp
+ */
+export const familyRemindersControllerChat = (chatFamilyReminderDto: ChatFamilyReminderDto, signal?: AbortSignal) => {
+  return service<ChatFamilyReminderResponseDto>({
+    url: `/admin/family-reminders/chat`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: chatFamilyReminderDto,
+    signal,
+  });
+};
+
+export const getFamilyRemindersControllerChatMutationKey = () => ['familyRemindersControllerChat'] as const;
+
+export const getFamilyRemindersControllerChatMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof familyRemindersControllerChat>>,
+    TError,
+    FamilyRemindersControllerChatMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof familyRemindersControllerChat>>,
+  TError,
+  FamilyRemindersControllerChatMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFamilyRemindersControllerChatMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof familyRemindersControllerChat>>,
+    FamilyRemindersControllerChatMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return familyRemindersControllerChat(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FamilyRemindersControllerChatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof familyRemindersControllerChat>>
+>;
+export type FamilyRemindersControllerChatMutationBody = ChatFamilyReminderDto;
+export type FamilyRemindersControllerChatMutationError = void;
+export type FamilyRemindersControllerChatMutationVariables = { data: ChatFamilyReminderDto };
+
+/**
+ * Free: nothing goes through Meta. The number is checked as for a send (still listed, not opted out, at least 48 hours since its last reminder, at most 3 per session) and the reminder is saved at once. 404 REMINDER_NOT_LISTED. 400 REMINDER_OPTED_OUT, REMINDER_TOO_SOON, REMINDER_LIMIT_REACHED, SITE_URL_NOT_SET.
+ * @summary The reminder as text, with a personal sign-in link, for staff to send one number from their own WhatsApp
+ */
+export const useFamilyRemindersControllerChat = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof familyRemindersControllerChat>>,
+      TError,
+      FamilyRemindersControllerChatMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof familyRemindersControllerChat>>,
+  TError,
+  FamilyRemindersControllerChatMutationVariables,
+  TContext
+> => {
+  return useMutation(getFamilyRemindersControllerChatMutationOptions(options), queryClient);
 };

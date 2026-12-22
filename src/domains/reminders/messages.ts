@@ -11,7 +11,7 @@ export default defineMessages({
   intro: {
     id: `${scope}.intro`,
     defaultMessage:
-      'Send a WhatsApp reminder with the family’s personal admission link. Each number gets at most 3 reminders a session, at least 48 hours apart. Numbers that replied STOP are skipped.',
+      'Send a WhatsApp reminder with the family’s personal admission link: tick families and send (paid, through WhatsApp’s API), or open one family’s chat and send it yourself (free). Each number gets at most 3 reminders a session, at least 48 hours apart. Numbers that replied STOP are skipped.',
   },
   tabReturning: { id: `${scope}.tabReturning`, defaultMessage: 'Last year’s students' },
   tabWebsite: { id: `${scope}.tabWebsite`, defaultMessage: 'Left on the website' },
@@ -93,4 +93,25 @@ export default defineMessages({
       'Sent {sent}. WhatsApp refused {failed}. Skipped {skipped} (already admitted, replied STOP, too soon or 3 sent).',
   },
   empty: { id: `${scope}.empty`, defaultMessage: 'No one to show.' },
+
+  // Free reminder, sent by hand from WhatsApp
+  chat: { id: `${scope}.chat`, defaultMessage: 'Free chat' },
+  chatOpen: { id: `${scope}.chatOpen`, defaultMessage: 'Open chat' },
+  chatTip: {
+    id: `${scope}.chatTip`,
+    defaultMessage: 'Opens this family’s WhatsApp chat with the message and their link typed. You press send.',
+  },
+  chatHelp: {
+    id: `${scope}.chatHelp`,
+    defaultMessage:
+      '“Open chat” opens the family’s chat with the message typed, and you press send. It goes from the WhatsApp signed in on this device, and counts as a reminder as soon as you click.',
+  },
+  openIn: { id: `${scope}.openIn`, defaultMessage: 'Open chats in' },
+  openInWeb: { id: `${scope}.openInWeb`, defaultMessage: 'WhatsApp Web' },
+  openInApp: { id: `${scope}.openInApp`, defaultMessage: 'WhatsApp app' },
+  chatOpened: {
+    id: `${scope}.chatOpened`,
+    defaultMessage: 'Chat opened for {phone}. Press send in WhatsApp.',
+  },
+  chatAgain: { id: `${scope}.chatAgain`, defaultMessage: 'Open it again' },
 });

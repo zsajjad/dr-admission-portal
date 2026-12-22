@@ -6,6 +6,7 @@ import { useIntl } from 'react-intl';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import {
   Alert,
   Box,
@@ -32,6 +33,8 @@ import {
   TablePagination,
   TableRow,
   Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -47,6 +50,7 @@ import {
   FamilyReminderStage,
 } from '@/providers/service/app.schemas';
 import {
+  useFamilyRemindersControllerChat,
   useFamilyRemindersControllerFindAll,
   useFamilyRemindersControllerReturning,
   useFamilyRemindersControllerSend,
@@ -81,6 +85,26 @@ const BAND_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = 
   NO_RECORD: 'default',
 };
 
+/** Where "Open chat" opens the chat: WhatsApp Web in a browser tab, or the WhatsApp app on this device. */
+type ChatOpener = 'web' | 'app';
+const CHAT_OPENER_KEY = 'dr.reminders.chatOpener';
+/** One named tab for WhatsApp Web, so chats don't pile up as tabs where the browser lets it be reused. */
+const CHAT_WINDOW = 'dr-whatsapp-chat';
+
+/** The remembered choice. On a phone the app is the natural place; on a computer WhatsApp Web always works. */
+function initialChatOpener(): ChatOpener {
+  if (typeof window === 'undefined') return 'web';
+  const saved = window.localStorage.getItem(CHAT_OPENER_KEY);
+  if (saved === 'web' || saved === 'app') return saved;
+  return /Android|iPhone|iPad/i.test(window.navigator.userAgent) ? 'app' : 'web';
+}
+
+/** The address that opens the chat with `number` and `text` typed in the message box. */
+function chatUrl(opener: ChatOpener, number: string, text: string): string {
+  const query = `phone=${number}&text=${encodeURIComponent(text)}`;
+  return opener === 'app' ? `whatsapp://send?${query}` : `https://web.whatsapp.com/send?${query}`;
+}
+
 /** `3001234567` → `0300-1234567`. */
 const showPhone = (phone?: string) => (phone ? `0${phone.slice(0, 3)}-${phone.slice(3)}` : '');
 const showDate = (iso?: string) =>
@@ -93,7 +117,8 @@ const showDate = (iso?: string) =>
 /**
  * Two lists of families who haven't done this session's admission yet, and a WhatsApp reminder to the ones staff
  * pick. Last session's students come first: bringing the strongest back matters most. Each send goes through core,
- * which checks every number again and keeps the spacing and the cap.
+ * which checks every number again and keeps the spacing and the cap. A reminder goes either through WhatsApp's API
+ * (ticked families, paid) or from staff's own WhatsApp, one chat at a time with the message typed (free).
  */
 export function Reminders() {
   const intl = useIntl();
@@ -336,7 +361,7 @@ function OnlyRemindable({ value, onChange }: { value: boolean; onChange: (v: boo
   );
 }
 
-/** The list with a checkbox per family, the reminder status, and the send button. */
+/** The list with a checkbox per family, the reminder status, the send button, and "Open chat" on each row. */
 function ReminderTable({
   audience,
   idleHours,
@@ -373,6 +398,17 @@ function ReminderTable({
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<FamilyReminderSendResult | null>(null);
   const send = useFamilyRemindersControllerSend();
+  const chat = useFamilyRemindersControllerChat();
+  const [opener, setOpener] = useState<ChatOpener>('web');
+  const [chatting, setChatting] = useState<string | null>(null);
+  const [lastChat, setLastChat] = useState<{ phone: string; url: string; opener: ChatOpener } | null>(null);
+  // The row whose "Open chat" comes next, so staff can go down the list without looking for it.
+  const [nextUp, setNextUp] = useState<string | null>(null);
+  useEffect(() => setOpener(initialChatOpener()), []);
+  // Back from WhatsApp, Enter or Space opens the next chat. (Buttons are disabled while one is being prepared.)
+  useEffect(() => {
+    if (!chatting && nextUp) document.getElementById(`chat-${nextUp}`)?.focus();
+  }, [chatting, nextUp]);
 
   // A new list (filters, page, tab) starts with nothing ticked.
   const keys = rows.map((r) => r.key).join(',');
@@ -411,6 +447,39 @@ function ReminderTable({
     );
   };
 
+  /**
+   * The free reminder: core checks the number and gives the message with the family's link, and the chat opens
+   * with it typed. One click here, then send in WhatsApp.
+   */
+  const openChat = (row: Row) => {
+    const phone = row.phone;
+    if (!phone || chatting) return;
+    // The tab is opened inside the click, or the browser takes it for a pop-up; its address comes from core.
+    const tab = opener === 'web' ? window.open('', CHAT_WINDOW) : null;
+    // The next family further down that a reminder can go to (siblings share a number and a reminder).
+    const after = rows.slice(rows.indexOf(row) + 1).find((r) => r.phone && r.phone !== phone && !r.block);
+    setChatting(phone);
+    chat.mutate(
+      { data: { audience, phone, ...(idleHours ? { idleHours } : {}) } },
+      {
+        onSuccess: (res) => {
+          const url = chatUrl(opener, res.data.whatsappNumber, res.data.text);
+          if (tab) {
+            tab.location.href = url;
+            tab.focus();
+          } else if (opener === 'app') {
+            window.location.href = url;
+          }
+          setLastChat({ phone, url, opener });
+          setNextUp(after?.key ?? null);
+          onSent();
+        },
+        onError: () => tab?.close(),
+        onSettled: () => setChatting(null),
+      },
+    );
+  };
+
   const skipped = result ? Object.values(result.skipped).reduce((a, b) => a + b, 0) : 0;
 
   return (
@@ -419,6 +488,25 @@ function ReminderTable({
       {canSendTemplate && !allowed && <Alert severity="info">{intl.formatMessage(messages.readOnly)}</Alert>}
       {error && <Alert severity="error">{error}</Alert>}
       {send.isError && <Alert severity="error">{extractNetworkError(send.error)}</Alert>}
+      {chat.isError && <Alert severity="error">{extractNetworkError(chat.error)}</Alert>}
+      {lastChat && (
+        <Alert
+          severity="success"
+          onClose={() => setLastChat(null)}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              href={lastChat.url}
+              {...(lastChat.opener === 'web' ? { target: CHAT_WINDOW, rel: 'noreferrer' } : {})}
+            >
+              {intl.formatMessage(messages.chatAgain)}
+            </Button>
+          }
+        >
+          {intl.formatMessage(messages.chatOpened, { phone: showPhone(lastChat.phone) })}
+        </Alert>
+      )}
       {result && (
         <Alert severity={result.failed ? 'warning' : 'success'} onClose={() => setResult(null)}>
           {intl.formatMessage(messages.sentResult, { sent: result.sent, failed: result.failed, skipped })}
@@ -434,6 +522,33 @@ function ReminderTable({
             {intl.formatMessage(messages.send, { n: selected.size })}
           </Button>
         </Box>
+      )}
+      {allowed && (
+        <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap alignItems="center">
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 620 }}>
+            {intl.formatMessage(messages.chatHelp)}
+          </Typography>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Typography variant="body2">{intl.formatMessage(messages.openIn)}</Typography>
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              value={opener}
+              onChange={(_, value: ChatOpener | null) => {
+                if (!value) return;
+                setOpener(value);
+                window.localStorage.setItem(CHAT_OPENER_KEY, value);
+              }}
+            >
+              <ToggleButton value="web" sx={{ textTransform: 'none' }}>
+                {intl.formatMessage(messages.openInWeb)}
+              </ToggleButton>
+              <ToggleButton value="app" sx={{ textTransform: 'none' }}>
+                {intl.formatMessage(messages.openInApp)}
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </Stack>
+        </Stack>
       )}
       <TableContainer>
         <Table size="small">
@@ -466,6 +581,7 @@ function ReminderTable({
               <TableCell>{intl.formatMessage(messages.phone)}</TableCell>
               <TableCell>{intl.formatMessage(messages.reminders)}</TableCell>
               <TableCell>{intl.formatMessage(messages.status)}</TableCell>
+              {allowed && <TableCell>{intl.formatMessage(messages.chat)}</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -490,12 +606,34 @@ function ReminderTable({
                     {r.remindersSent > 0 ? `${r.remindersSent} · ${showDate(r.lastRemindedAt)}` : '—'}
                   </TableCell>
                   <TableCell>{status(r)}</TableCell>
+                  {allowed && (
+                    <TableCell>
+                      {can && (
+                        <Tooltip title={intl.formatMessage(messages.chatTip)}>
+                          <span>
+                            <Button
+                              id={`chat-${r.key}`}
+                              size="small"
+                              color="success"
+                              variant={nextUp === r.key ? 'contained' : 'outlined'}
+                              startIcon={<WhatsAppIcon />}
+                              disabled={chatting !== null}
+                              onClick={() => openChat(r)}
+                              sx={{ whiteSpace: 'nowrap' }}
+                            >
+                              {intl.formatMessage(messages.chatOpen)}
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
             {!loading && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={head.length + 4}>
+                <TableCell colSpan={head.length + 5}>
                   <Typography variant="body2" color="text.secondary">
                     {intl.formatMessage(messages.empty)}
                   </Typography>
