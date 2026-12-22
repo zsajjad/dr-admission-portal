@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import { FAMILY_REPORT_READ } from '@/domains/families/permissions';
+import { PANEL_READ } from '@/domains/panelInterviews/permissions';
 import { REMINDERS_READ } from '@/domains/reminders/permissions';
 import { TRAININGS_READ } from '@/domains/trainings/permissions';
 
@@ -20,6 +21,10 @@ interface ModuleConfig {
   key?: string;
   /** Shown only to admins with at least one of these */
   permissions?: Permission[];
+  /** With permissions: shown to admins without them too (while core rolls a new permission out) */
+  orAdmin?: boolean;
+  /** Keeps the item highlighted on the module's sub-pages */
+  matcher?: { type: 'startsWith' | 'equals'; href: string };
   /** Shown only to super admins */
   superAdminOnly?: boolean;
   /** Shown only to super admins and admins (not teachers) */
@@ -138,6 +143,14 @@ export const MODULE_REGISTRY = {
     href: routes.trainings.home,
     icon: 'trainings',
     permissions: TRAININGS_READ,
+  },
+  panelInterviews: {
+    title: <FormattedMessage {...messages.panelInterviews} />,
+    href: routes.panelInterviews.home,
+    icon: 'panelInterviews',
+    permissions: PANEL_READ,
+    orAdmin: true,
+    matcher: { type: 'startsWith', href: routes.panelInterviews.home },
   },
   resultRules: {
     title: <FormattedMessage {...messages.resultRules} />,

@@ -22,6 +22,8 @@ import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
 import GradingOutlinedIcon from '@mui/icons-material/GradingOutlined';
 import GradingRoundedIcon from '@mui/icons-material/GradingRounded';
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded';
 import HistoryEduOutlinedIcon from '@mui/icons-material/HistoryEduOutlined';
 import HistoryEduRoundedIcon from '@mui/icons-material/HistoryEduRounded';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
@@ -125,6 +127,10 @@ export const navIcons: Record<string, { filled: MuiIcon; outlined: MuiIcon }> = 
   trainings: {
     filled: SchoolRoundedIcon,
     outlined: SchoolOutlinedIcon,
+  },
+  panelInterviews: {
+    filled: GroupsRoundedIcon,
+    outlined: GroupsOutlinedIcon,
   },
   resultRules: {
     filled: RuleRoundedIcon,

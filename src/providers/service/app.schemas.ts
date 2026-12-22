@@ -542,6 +542,8 @@ export const Permission = {
   familiesread: 'families.read',
   familiesmanage: 'families.manage',
   familiesremind: 'families.remind',
+  panelview: 'panel.view',
+  panelmanage: 'panel.manage',
 } as const;
 
 export interface PermissionDefinition {
@@ -5873,6 +5875,10 @@ export const StaffRole = {
   TRAINER: 'TRAINER',
   TESTER: 'TESTER',
   FEE_DESK: 'FEE_DESK',
+  PANEL_KIOSK: 'PANEL_KIOSK',
+  PANEL_DESK: 'PANEL_DESK',
+  PANELIST: 'PANELIST',
+  PANEL_HELPER: 'PANEL_HELPER',
 } as const;
 
 export type StaffLanguage = (typeof StaffLanguage)[keyof typeof StaffLanguage];
@@ -5882,6 +5888,34 @@ export const StaffLanguage = {
   en: 'en',
 } as const;
 
+export type StaffDefaultScreenKind = (typeof StaffDefaultScreenKind)[keyof typeof StaffDefaultScreenKind];
+
+export const StaffDefaultScreenKind = {
+  PANEL_KIOSK: 'PANEL_KIOSK',
+  PANEL_DESK: 'PANEL_DESK',
+  PANELIST: 'PANELIST',
+  PANEL_HELPER: 'PANEL_HELPER',
+} as const;
+
+/**
+ * Needed for PANELIST
+ */
+export type PanelPosition = (typeof PanelPosition)[keyof typeof PanelPosition];
+
+export const PanelPosition = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+} as const;
+
+export interface StaffDefaultScreenDto {
+  kind: StaffDefaultScreenKind;
+  /** Panel room. Needed for PANELIST and PANEL_HELPER. */
+  roomId?: string;
+  /** Needed for PANELIST */
+  position?: PanelPosition;
+}
+
 export interface CreateStaffUserDto {
   name: string;
   phone?: string;
@@ -5889,6 +5923,19 @@ export interface CreateStaffUserDto {
   language?: StaffLanguage;
   /** Branch IDs the user works for. Fee-desk staff see only these branches' admissions. On update, the list replaces the current one. */
   branchIds?: string[];
+  /**
+   * Position accounts: the screen the staff app opens after sign-in and on every start. The kind needs the role of the same name; the room must be an active panel room of the current session in one of the user's branches. On update, null clears it.
+   * @nullable
+   */
+  defaultScreen?: StaffDefaultScreenDto | null;
+}
+
+export interface StaffDefaultScreen {
+  kind: StaffDefaultScreenKind;
+  /** Panel room. PANELIST and PANEL_HELPER only. */
+  roomId?: string;
+  /** PANELIST only */
+  position?: PanelPosition;
 }
 
 export interface StaffDeviceEntity {
@@ -5935,6 +5982,8 @@ export interface StaffUserDetail {
   isActive: boolean;
   /** Branches the user works for (fee desk scope) */
   branchIds: string[];
+  /** Position accounts: the screen the staff app opens after sign-in and on every start */
+  defaultScreen?: StaffDefaultScreen;
   /** Phones logged in now */
   activeDevices: number;
   createdAt: string;
@@ -5962,6 +6011,8 @@ export interface StaffUserEntity {
   isActive: boolean;
   /** Branches the user works for (fee desk scope) */
   branchIds: string[];
+  /** Position accounts: the screen the staff app opens after sign-in and on every start */
+  defaultScreen?: StaffDefaultScreen;
   /** Phones logged in now */
   activeDevices: number;
   createdAt: string;
@@ -5981,6 +6032,11 @@ export interface UpdateStaffUserDto {
   language?: StaffLanguage;
   /** Branch IDs the user works for. Fee-desk staff see only these branches' admissions. On update, the list replaces the current one. */
   branchIds?: string[];
+  /**
+   * Position accounts: the screen the staff app opens after sign-in and on every start. The kind needs the role of the same name; the room must be an active panel room of the current session in one of the user's branches. On update, null clears it.
+   * @nullable
+   */
+  defaultScreen?: StaffDefaultScreenDto | null;
 }
 
 export interface StaffLogoutDto {
@@ -6029,6 +6085,11 @@ export interface StaffUserSummaryDto {
   name: string;
   roles: StaffRole[];
   language: StaffLanguage;
+  /**
+   * Position accounts: the screen to open after sign-in and on every start (null: home)
+   * @nullable
+   */
+  defaultScreen?: StaffDefaultScreen | null;
 }
 
 export interface ActivateStaffDeviceResponseDto {
@@ -6244,7 +6305,7 @@ export interface StaffSectionStudentDto {
 }
 
 /**
- * attendance.mark: { sectionId, date: "YYYY-MM-DD" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }.
+ * attendance.mark: { sectionId, date: "YYYY-MM-DD" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }. panel.answers (PANEL_KIOSK): { sessionId, questionnaireId, grNumber, answers: { questionId: key or ranking }, durationsMs? }. panel.rate (PANELIST): { groupId, admissionId, position: A|B|C, ratings: { competencyId: 1..4 }, classPick? }.
  */
 export type StaffSyncItemDtoPayload = { [key: string]: unknown };
 
@@ -6252,7 +6313,7 @@ export interface StaffSyncItemDto {
   /** Made on the phone; a re-send is answered "duplicate" */
   id: string;
   type: string;
-  /** attendance.mark: { sectionId, date: "YYYY-MM-DD" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }. */
+  /** attendance.mark: { sectionId, date: "YYYY-MM-DD" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }. panel.answers (PANEL_KIOSK): { sessionId, questionnaireId, grNumber, answers: { questionId: key or ranking }, durationsMs? }. panel.rate (PANELIST): { groupId, admissionId, position: A|B|C, ratings: { competencyId: 1..4 }, classPick? }. */
   payload: StaffSyncItemDtoPayload;
   /** When the action was taken, on the phone */
   clientTime: string;
@@ -6313,6 +6374,11 @@ export const StaffSyncReasonCode = {
   MARKS_INVALID: 'MARKS_INVALID',
   INVALID_RETRAIN_SET: 'INVALID_RETRAIN_SET',
   NOT_DUE: 'NOT_DUE',
+  NOT_IN_BAND: 'NOT_IN_BAND',
+  ALREADY_GROUPED: 'ALREADY_GROUPED',
+  GROUP_NOT_FOUND: 'GROUP_NOT_FOUND',
+  NOT_IN_GROUP: 'NOT_IN_GROUP',
+  INVALID_CLASS: 'INVALID_CLASS',
   SENT_AFTER_LOGOUT: 'SENT_AFTER_LOGOUT',
   LATE_DAY: 'LATE_DAY',
   LATE_GRADE: 'LATE_GRADE',
@@ -8848,6 +8914,875 @@ export interface StaffGradedRecheckDto {
   lateGrade: boolean;
 }
 
+export type PanelQuestionKind = (typeof PanelQuestionKind)[keyof typeof PanelQuestionKind];
+
+export const PanelQuestionKind = {
+  CHOOSE: 'CHOOSE',
+  RANK: 'RANK',
+  ABOUT: 'ABOUT',
+} as const;
+
+export interface PanelOption {
+  key: string;
+  textUr: string;
+  textEn: string;
+  /** A word or two for the panel grid */
+  short: string;
+}
+
+export interface PanelQuestion {
+  id: string;
+  order: number;
+  kind: PanelQuestionKind;
+  promptUr: string;
+  promptEn: string;
+  shortLabel: string;
+  options: PanelOption[];
+}
+
+export interface PanelQuestionnaire {
+  id: string;
+  title: string;
+  questions: PanelQuestion[];
+}
+
+export interface PanelCompetency {
+  id: string;
+  name: string;
+  nameUr: string;
+  /** What a 1 looks like */
+  low: string;
+  /** What a 4 looks like */
+  high: string;
+  order: number;
+}
+
+export interface PanelRoom {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface PanelConfig {
+  sessionId: string;
+  sessionName: string;
+  slotMinutes: number;
+  questionnaire: PanelQuestionnaire;
+  competencies: PanelCompetency[];
+  rooms: PanelRoom[];
+  /** Printed before a group number: "G" + 17 → "G17" */
+  groupTitle: string;
+  /** The largest group the desk may send */
+  maxGroupSize: number;
+}
+
+export type PanelClassChoice = (typeof PanelClassChoice)[keyof typeof PanelClassChoice];
+
+export const PanelClassChoice = {
+  NUMBER_9: '9',
+  NUMBER_10: '10',
+  NUMBER_11: '11',
+  NUMBER_12: '12',
+  N: 'N',
+} as const;
+
+export type PanelLookupGroupState = (typeof PanelLookupGroupState)[keyof typeof PanelLookupGroupState];
+
+export const PanelLookupGroupState = {
+  NONE: 'NONE',
+  BENCH: 'BENCH',
+  IN_ROOM: 'IN_ROOM',
+  DECIDED: 'DECIDED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export interface PanelLookup {
+  admissionId: string;
+  grNumber: string;
+  name: string;
+  age: number;
+  gender: Gender;
+  classByAge: PanelClassChoice;
+  answered: boolean;
+  groupState: PanelLookupGroupState;
+}
+
+export type PanelGroupState = (typeof PanelGroupState)[keyof typeof PanelGroupState];
+
+export const PanelGroupState = {
+  BENCH: 'BENCH',
+  IN_ROOM: 'IN_ROOM',
+  DECIDED: 'DECIDED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export interface GroupBrief {
+  id: string;
+  /** From the chit set; unique per branch per evening among groups not cancelled */
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  state: PanelGroupState;
+  seats: number;
+  formedAt: string;
+  /** @nullable */
+  startedAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+}
+
+export interface DeskRoom {
+  id: string;
+  name: string;
+  /** @nullable */
+  current: GroupBrief | null;
+  /** @nullable */
+  bench: GroupBrief | null;
+  decidedGroups: number;
+  /** @nullable */
+  lastDecidedAt: string | null;
+}
+
+export interface DeskQueueRow {
+  admissionId: string;
+  grNumber: string;
+  name: string;
+  age: number;
+  gender: Gender;
+  classByAge: PanelClassChoice;
+  answeredAt: string;
+}
+
+export interface PanelTotals {
+  inBand: number;
+  answered: number;
+  waiting: number;
+  inGroups: number;
+  decided: number;
+}
+
+export interface DeskState {
+  serverTime: string;
+  rooms: DeskRoom[];
+  /** Answered and not in a live group, oldest answer first (max 60) */
+  queue: DeskQueueRow[];
+  totals: PanelTotals;
+  /** The lowest group number free this evening in your branches */
+  nextGroupNo: number;
+}
+
+export interface FormPanelGroupDto {
+  roomId: string;
+  /** Seat 1 (the panel’s left) first; 1 to maxGroupSize GRs */
+  grNumbers: string[];
+  /** A UUID made by the desk; a repeat returns the same group */
+  requestId: string;
+  /**
+   * The number on the chits handed out (1..999). Left out: the desk’s nextGroupNo.
+   * @minimum 1
+   * @maximum 999
+   */
+  groupNo?: number;
+}
+
+export interface PanelLastYear {
+  /** GREEN, AMBER or RED as on the fee desk counter card; NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission */
+  band: CounterBand;
+  /**
+   * Null for NEW
+   * @nullable
+   */
+  sessionName: string | null;
+  /**
+   * Null for NEW
+   * @nullable
+   */
+  classLevelCode: string | null;
+  result: FinalResultStatus | null;
+  /**
+   * Final total as a percentage of maxTotal
+   * @nullable
+   */
+  scorePct: number | null;
+  /** @nullable */
+  theoryPct: number | null;
+  /**
+   * Only students who passed have a rank
+   * @nullable
+   */
+  branchRank: number | null;
+  /** @nullable */
+  rankedOf: number | null;
+  /** @nullable */
+  attendancePct: number | null;
+}
+
+/**
+ * questionId → answer; null until the answers arrive
+ * @nullable
+ */
+export type PanelSeatAnswers = { [key: string]: string } | null;
+
+export interface PanelSeat {
+  /** 1 is on the panel’s left */
+  seatNo: number;
+  admissionId: string;
+  grNumber: string;
+  name: string;
+  age: number;
+  gender: Gender;
+  classByAge: PanelClassChoice;
+  /** Under 18: 9, 10, 11, 12. 18 and over: 9, 10, 11, 12 and N, in that order. */
+  classOptions: PanelClassChoice[];
+  /**
+   * questionId → answer; null until the answers arrive
+   * @nullable
+   */
+  answers: PanelSeatAnswers;
+  /** Always present; band NEW for a first-year student */
+  lastYear: PanelLastYear;
+}
+
+export interface StarterGroup {
+  /** The option key (RANK: the first choice) */
+  key: string;
+  short: string;
+  seats: number[];
+}
+
+export interface Starter {
+  questionId: string;
+  order: number;
+  shortLabel: string;
+  kind: PanelQuestionKind;
+  groups: StarterGroup[];
+}
+
+export interface PanelGroup {
+  id: string;
+  roomId: string;
+  /** From the chit set; unique per branch per evening among groups not cancelled */
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  state: PanelGroupState;
+  formedAt: string;
+  /** @nullable */
+  startedAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+  seats: PanelSeat[];
+  starters: Starter[];
+}
+
+export interface PanelDecisionItemDto {
+  admissionId: string;
+  /** One of the seat’s classOptions: under 18, 9–12; 18 and over, 9–12 or N */
+  choice: PanelClassChoice;
+}
+
+export interface DecidePanelGroupDto {
+  decisions: PanelDecisionItemDto[];
+}
+
+export interface PanelOk {
+  ok: boolean;
+}
+
+export type LastDecidedDecisions = { [key: string]: '9' | '10' | '11' | '12' | 'N' };
+
+export interface LastDecided {
+  groupId: string;
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  decisions: LastDecidedDecisions;
+}
+
+/**
+ * admissionId → competencyId → 1..4
+ */
+export type PositionMarksRatings = { [key: string]: { [key: string]: number } };
+
+export type PositionMarksPicks = { [key: string]: '9' | '10' | '11' | '12' | 'N' };
+
+export interface PositionMarks {
+  /** admissionId → competencyId → 1..4 */
+  ratings: PositionMarksRatings;
+  picks: PositionMarksPicks;
+}
+
+export interface RoomMarks {
+  A?: PositionMarks;
+  B?: PositionMarks;
+  C?: PositionMarks;
+}
+
+export interface RoomState {
+  serverTime: string;
+  /** Changes whenever anything in the room changes */
+  version: string;
+  room: PanelRoom;
+  /**
+   * IN_ROOM
+   * @nullable
+   */
+  current: PanelGroup | null;
+  /**
+   * BENCH, next in
+   * @nullable
+   */
+  bench: PanelGroup | null;
+  /** @nullable */
+  lastDecided: LastDecided | null;
+  /** For `current` only */
+  marks: RoomMarks;
+}
+
+export interface PanelLiveCurrent {
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  seats: number;
+  startedAt: string;
+  endsAt: string;
+}
+
+export interface PanelLiveBench {
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  seats: number;
+}
+
+export interface PanelLiveRoom {
+  id: string;
+  name: string;
+  /** @nullable */
+  current: PanelLiveCurrent | null;
+  /** @nullable */
+  bench: PanelLiveBench | null;
+  decidedGroups: number;
+  decidedStudents: number;
+  /** @nullable */
+  avgMinutesPerGroup: number | null;
+}
+
+export interface PanelLive {
+  serverTime: string;
+  sessionName: string;
+  slotMinutes: number;
+  rooms: PanelLiveRoom[];
+  totals: PanelTotals;
+  /** Students decided in the last 60 minutes */
+  throughputPerHour: number;
+  /**
+   * When the students answered but not yet decided should be through
+   * @nullable
+   */
+  projectedFinishAt: string | null;
+  /**
+   * When the first answer of the session arrived (client time): the start of the evening
+   * @nullable
+   */
+  firstAnswerAt: string | null;
+}
+
+/**
+ * competencyId → average rating
+ */
+export type PanelResultRowAverages = { [key: string]: number | null };
+
+export interface PanelResultRow {
+  admissionId: string;
+  grNumber: string;
+  name: string;
+  age: number;
+  gender: Gender;
+  classByAge: PanelClassChoice;
+  decision: PanelClassChoice | null;
+  /** @nullable */
+  classLevelCode: string | null;
+  /** @nullable */
+  room: string | null;
+  /** @nullable */
+  groupNo: number | null;
+  /**
+   * groupTitle + groupNo, e.g. "G17"
+   * @nullable
+   */
+  groupLabel: string | null;
+  /** competencyId → average rating */
+  averages: PanelResultRowAverages;
+  /** @nullable */
+  overall: number | null;
+  /** @nullable */
+  decidedAt: string | null;
+}
+
+export interface PanelResults {
+  total: number;
+  rows: PanelResultRow[];
+  competencies: PanelCompetency[];
+}
+
+export interface PanelResultAnswer {
+  questionId: string;
+  order: number;
+  shortLabel: string;
+  kind: PanelQuestionKind;
+  value: string;
+  valueText: string;
+}
+
+export interface PanelResultRating {
+  position: PanelPosition;
+  staffName: string;
+  competencyId: string;
+  rating: number;
+}
+
+export interface PanelResultPick {
+  position: PanelPosition;
+  staffName: string;
+  choice: PanelClassChoice;
+}
+
+export interface PanelResultSeat {
+  seatNo: number;
+  admissionId: string;
+  name: string;
+}
+
+/**
+ * @nullable
+ */
+export type PanelSheetPhotoBriefPosition =
+  | (typeof PanelSheetPhotoBriefPosition)[keyof typeof PanelSheetPhotoBriefPosition]
+  | null;
+
+export const PanelSheetPhotoBriefPosition = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+} as const;
+
+export interface PanelSheetPhotoBrief {
+  id: string;
+  /** Relative to the API base: GET it with the admin headers (it is not a public link) */
+  url: string;
+  takenAt: string;
+  /** The helper who took it */
+  staffName: string;
+  /** @nullable */
+  position: PanelSheetPhotoBriefPosition;
+}
+
+export interface PanelResultGroup {
+  room: string;
+  groupNo: number;
+  /** groupTitle + groupNo, e.g. "G17" */
+  label: string;
+  seats: PanelResultSeat[];
+  /** Photos of the panelists' paper sheets, oldest first */
+  photos: PanelSheetPhotoBrief[];
+}
+
+export interface PanelResultDetail {
+  row: PanelResultRow;
+  answers: PanelResultAnswer[];
+  ratings: PanelResultRating[];
+  picks: PanelResultPick[];
+  /** @nullable */
+  group: PanelResultGroup | null;
+}
+
+export interface PanelSetupQuestionnaire {
+  id: string;
+  title: string;
+  slotMinutes: number;
+  groupTitle: string;
+  maxGroupSize: number;
+}
+
+export interface PanelSetupOption {
+  key: string;
+  textUr: string;
+  textEn: string;
+  /** A word or two for the panel grid */
+  short: string;
+}
+
+export interface PanelSetupQuestion {
+  id: string;
+  order: number;
+  kind: PanelQuestionKind;
+  promptUr: string;
+  promptEn: string;
+  shortLabel: string;
+  options: PanelSetupOption[];
+  /** Inactive questions are kept but the kiosk skips them */
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface PanelSetupCompetency {
+  id: string;
+  name: string;
+  nameUr: string;
+  /** What a 1 looks like */
+  low: string;
+  /** What a 4 looks like */
+  high: string;
+  order: number;
+  isActive: boolean;
+  /** Ratings given on it so far */
+  ratings: number;
+}
+
+export interface PanelSetupLock {
+  /** True once any student has answered: only text edits are allowed */
+  locked: boolean;
+  /** Students who have answered this questionnaire */
+  answered: number;
+}
+
+export interface PanelSetupLimits {
+  titleMax: number;
+  slotMinutesMin: number;
+  slotMinutesMax: number;
+  groupTitleMax: number;
+  maxGroupSizeMin: number;
+  maxGroupSizeMax: number;
+  questionsMax: number;
+  promptMax: number;
+  shortLabelMax: number;
+  optionsMin: number;
+  optionsMax: number;
+  rankOptionsMin: number;
+  optionTextMax: number;
+  optionShortMax: number;
+  /** Option short labels longer than this may be cut off on the panel grid */
+  optionShortHint: number;
+  competenciesMax: number;
+  competencyNameMax: number;
+  competencyLevelMax: number;
+}
+
+export interface PanelSetup {
+  sessionId: string;
+  sessionName: string;
+  /** Absent until the settings are first saved */
+  questionnaire?: PanelSetupQuestionnaire;
+  /** In order, inactive ones included */
+  questions: PanelSetupQuestion[];
+  /** In order, inactive ones included */
+  competencies: PanelSetupCompetency[];
+  lock: PanelSetupLock;
+  limits: PanelSetupLimits;
+}
+
+export interface UpdatePanelSettingsDto {
+  /** @maxLength 120 */
+  title?: string;
+  /**
+   * @minimum 5
+   * @maximum 60
+   */
+  slotMinutes?: number;
+  /**
+   * Printed before the group number: "G17"
+   * @maxLength 6
+   */
+  groupTitle?: string;
+  /**
+   * @minimum 1
+   * @maximum 8
+   */
+  maxGroupSize?: number;
+}
+
+export interface PanelSetupResponse {
+  /** Message of the action */
+  message: string;
+  /** The whole setup after the change */
+  data: PanelSetup;
+}
+
+export interface PanelOptionInputDto {
+  /** One letter, A to Z; unique in the question. RANK answers join the keys. */
+  key: string;
+  /** @maxLength 320 */
+  textUr: string;
+  /** @maxLength 320 */
+  textEn: string;
+  /**
+   * A word or two for the panel grid (aim for 14 or fewer)
+   * @maxLength 16
+   */
+  short: string;
+}
+
+export interface CreatePanelQuestionDto {
+  kind: PanelQuestionKind;
+  /**
+   * Shown first on the kiosk, right to left
+   * @maxLength 400
+   */
+  promptUr: string;
+  /** @maxLength 400 */
+  promptEn: string;
+  /**
+   * The row label in the panel's grid
+   * @maxLength 18
+   */
+  shortLabel: string;
+  /** 2 to 4 options (RANK: at least 3), in the order shown */
+  options: PanelOptionInputDto[];
+}
+
+export interface ReorderPanelSetupDto {
+  /** Every id, each once, in the new order */
+  ids: string[];
+}
+
+export interface UpdatePanelQuestionDto {
+  kind?: PanelQuestionKind;
+  /**
+   * Shown first on the kiosk, right to left
+   * @maxLength 400
+   */
+  promptUr?: string;
+  /** @maxLength 400 */
+  promptEn?: string;
+  /**
+   * The row label in the panel's grid
+   * @maxLength 18
+   */
+  shortLabel?: string;
+  /** 2 to 4 options (RANK: at least 3), in the order shown */
+  options?: PanelOptionInputDto[];
+}
+
+export interface CreatePanelCompetencyDto {
+  /** @maxLength 40 */
+  name: string;
+  /** @maxLength 40 */
+  nameUr: string;
+  /**
+   * What a 1 looks like
+   * @maxLength 200
+   */
+  low: string;
+  /**
+   * What a 4 looks like
+   * @maxLength 200
+   */
+  high: string;
+  isActive?: boolean;
+}
+
+export interface UpdatePanelCompetencyDto {
+  /** @maxLength 40 */
+  name?: string;
+  /** @maxLength 40 */
+  nameUr?: string;
+  /**
+   * What a 1 looks like
+   * @maxLength 200
+   */
+  low?: string;
+  /**
+   * What a 4 looks like
+   * @maxLength 200
+   */
+  high?: string;
+  isActive?: boolean;
+}
+
+/**
+ * @nullable
+ */
+export type PanelRosterSeatDecision = (typeof PanelRosterSeatDecision)[keyof typeof PanelRosterSeatDecision] | null;
+
+export const PanelRosterSeatDecision = {
+  NUMBER_9: '9',
+  NUMBER_10: '10',
+  NUMBER_11: '11',
+  NUMBER_12: '12',
+  N: 'N',
+} as const;
+
+export interface PanelRosterSeat {
+  /** 1 is on the panel’s left */
+  seatNo: number;
+  admissionId: string;
+  name: string;
+  grNumber: string;
+  age: number;
+  gender: Gender;
+  classByAge: PanelClassChoice;
+  /** @nullable */
+  decision: PanelRosterSeatDecision;
+  /**
+   * The class level the decision became
+   * @nullable
+   */
+  classLevelCode: string | null;
+}
+
+export interface PanelRosterGroup {
+  id: string;
+  groupNo: number;
+  label: string;
+  state: PanelGroupState;
+  /** yyyy-mm-dd, Asia/Karachi */
+  evening: string;
+  formedAt: string;
+  /** @nullable */
+  startedAt: string | null;
+  /**
+   * When it was decided or cancelled
+   * @nullable
+   */
+  endedAt: string | null;
+  seats: PanelRosterSeat[];
+}
+
+export interface PanelRosterPanel {
+  roomId: string;
+  room: string;
+  /** In the order they were formed */
+  groups: PanelRosterGroup[];
+}
+
+export interface PanelRoster {
+  sessionName: string;
+  /** Evenings with groups, newest first (yyyy-mm-dd) */
+  evenings: string[];
+  panels: PanelRosterPanel[];
+}
+
+export interface PanelCalibrationCompetency {
+  id: string;
+  name: string;
+}
+
+export interface PanelCalibrationThresholds {
+  leniency: number;
+  agreementPercent: number;
+  extremesPercent: number;
+  minStudents: number;
+}
+
+export type PanelCalibrationFlag = (typeof PanelCalibrationFlag)[keyof typeof PanelCalibrationFlag];
+
+export const PanelCalibrationFlag = {
+  LENIENT: 'LENIENT',
+  HARSH: 'HARSH',
+  LOW_AGREEMENT: 'LOW_AGREEMENT',
+  EXTREMES: 'EXTREMES',
+} as const;
+
+/**
+ * Mean rating per competency id
+ */
+export type PanelCalibrationPanelistMeans = { [key: string]: number | null };
+
+export interface PanelCalibrationPanelist {
+  staffUserId: string;
+  staffName: string;
+  roomId: string;
+  room: string;
+  position: PanelPosition;
+  groups: number;
+  /** Students rated */
+  students: number;
+  /** Mean rating per competency id */
+  means: PanelCalibrationPanelistMeans;
+  /** @nullable */
+  overall: number | null;
+  /**
+   * Their mean minus the other two on the same students
+   * @nullable
+   */
+  leniency: number | null;
+  /**
+   * Standard deviation of their ratings
+   * @nullable
+   */
+  spread: number | null;
+  /** @nullable */
+  onesPercent: number | null;
+  /** @nullable */
+  foursPercent: number | null;
+  /** Students with both their pick and a decision */
+  picksCompared: number;
+  /** @nullable */
+  agreementPercent: number | null;
+  picksAboveAge: number;
+  picksBelowAge: number;
+  flags: PanelCalibrationFlag[];
+}
+
+export interface PanelDecisionMix {
+  '9': number;
+  '10': number;
+  '11': number;
+  '12': number;
+  N: number;
+}
+
+export interface PanelCalibrationPanel {
+  roomId: string;
+  room: string;
+  decidedGroups: number;
+  decidedStudents: number;
+  /** @nullable */
+  avgMinutesPerGroup: number | null;
+  /** Decisions that differ from a 2-of-3 majority pick */
+  helperOverrides: number;
+  /** Decisions that had a 2-of-3 majority pick */
+  majorityDecisions: number;
+  mixUnder18: PanelDecisionMix;
+  mix18Plus: PanelDecisionMix;
+}
+
+export interface PanelCalibration {
+  sessionName: string;
+  competencies: PanelCalibrationCompetency[];
+  thresholds: PanelCalibrationThresholds;
+  panelists: PanelCalibrationPanelist[];
+  panels: PanelCalibrationPanel[];
+}
+
+/**
+ * @nullable
+ */
+export type PanelSheetPhotoPosition = (typeof PanelSheetPhotoPosition)[keyof typeof PanelSheetPhotoPosition] | null;
+
+export const PanelSheetPhotoPosition = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+} as const;
+
+export interface PanelSheetPhoto {
+  id: string;
+  /** The key the app sent */
+  clientId: string;
+  groupId: string;
+  /** @nullable */
+  position: PanelSheetPhotoPosition;
+  mime: string;
+  bytes: number;
+  /** @nullable */
+  width: number | null;
+  /** @nullable */
+  height: number | null;
+  takenAt: string;
+}
+
 export interface FeeDeskAdmissionSummary {
   admissionId: string;
   /** The current GR, also when an old GR was searched */
@@ -9044,6 +9979,7 @@ export const StaffSyncFlagReason = {
   SENT_AFTER_LOGOUT: 'SENT_AFTER_LOGOUT',
   LATE_DAY: 'LATE_DAY',
   LATE_GRADE: 'LATE_GRADE',
+  PANEL_REFUSED: 'PANEL_REFUSED',
 } as const;
 
 export interface StaffSyncReviewStaffUser {
@@ -9067,6 +10003,27 @@ export interface StaffSyncReviewSection {
   displayName: string;
   classLevelCode: string;
   branchCode: string;
+}
+
+export interface StaffSyncReviewPanel {
+  /** Why it was refused (OTHER if not refused) */
+  reasonCode: string;
+  studentName?: string;
+  grNumber?: string;
+  /** panel.rate: the room */
+  panelName?: string;
+  /** panel.rate: the group */
+  groupLabel?: string;
+  /** panel.rate: the panelist seat */
+  position?: string;
+  /** panel.answers: questions answered */
+  answers?: number;
+  /** panel.rate: ratings sent */
+  ratings?: number;
+  /** panel.rate: class picked */
+  classPick?: string;
+  /** panel.answers refused as ALREADY_GROUPED: the answers already saved (the first ones) were kept */
+  firstAnswersKept: boolean;
 }
 
 /**
@@ -9093,6 +10050,10 @@ export interface StaffSyncReviewItem {
   device?: StaffSyncReviewDevice;
   /** For items with a sectionId in the payload (attendance.mark) */
   section?: StaffSyncReviewSection;
+  /** flagged (applied, to check) or rejected (refused panel item) */
+  status: string;
+  /** For panel.answers and panel.rate items */
+  panel?: StaffSyncReviewPanel;
   reviewedAt?: string;
   reviewedBy?: AdminUserBase;
   reviewNote?: string;
@@ -11267,6 +12228,39 @@ export const TrainingsLedgerControllerPayoutsGroupBy = {
   area: 'area',
   branch: 'branch',
 } as const;
+
+export type PanelInterviewControllerResultsParams = {
+  /** Name or GR */
+  q?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  pageSize?: number;
+};
+
+export type PanelReportControllerRosterParams = {
+  /** Only this panel (room id) */
+  roomId?: string;
+  /** Only this evening (yyyy-mm-dd, Asia/Karachi) */
+  evening?: string;
+};
+
+export type PanelReportControllerRosterCsvParams = {
+  /** Only this panel (room id) */
+  roomId?: string;
+  /** Only this evening (yyyy-mm-dd, Asia/Karachi) */
+  evening?: string;
+};
+
+export type PanelReportControllerCalibrationParams = {
+  /** Only this panel (room id) */
+  roomId?: string;
+  /** Only this evening (yyyy-mm-dd, Asia/Karachi) */
+  evening?: string;
+};
 
 export type StaffSyncReviewControllerFindAllParams = {
   /** Number of records to skip */

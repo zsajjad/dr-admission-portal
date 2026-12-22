@@ -27,6 +27,7 @@ import { useStaffUserControllerCreate, useStaffUserControllerUpdate } from '@/pr
 
 import { FormattedMessage, useFormattedMessage } from '@/theme/FormattedMessage';
 
+import { opensToComplete, OpensToField, StaffDefaultScreen } from '../components/OpensTo';
 import { useStaffActions } from '../hooks/useStaffActions';
 import messages from '../messages';
 import { roleHintMessage, roleMessage, STAFF_PHONE_PATTERN, STAFF_ROLES } from '../utils';
@@ -55,6 +56,7 @@ export function StaffUserDialog({ open, user, onClose, onSaved }: StaffUserDialo
   const branches = (branchesData?.data || []).filter((b) => b.isActive !== false || branchIds.includes(b.id));
   const branchesLabel = useFormattedMessage(messages.branches);
   const [touched, setTouched] = useState(false);
+  const [defaultScreen, setDefaultScreen] = useState<StaffDefaultScreen | null>(null);
 
   const nameRequired = useFormattedMessage(messages.nameRequired);
   const phoneInvalid = useFormattedMessage(messages.phoneInvalid);
@@ -68,6 +70,7 @@ export function StaffUserDialog({ open, user, onClose, onSaved }: StaffUserDialo
     setRoles(user?.roles ?? []);
     setLanguage(user?.language ?? StaffLanguage.ur);
     setBranchIds(user?.branchIds ?? []);
+    setDefaultScreen((user as { defaultScreen?: StaffDefaultScreen } | undefined)?.defaultScreen ?? null);
     setTouched(false);
   }, [open, user]);
 
@@ -76,7 +79,7 @@ export function StaffUserDialog({ open, user, onClose, onSaved }: StaffUserDialo
     phone: phone.trim() && !STAFF_PHONE_PATTERN.test(phone.trim()) ? phoneInvalid : '',
     roles: roles.length === 0 ? rolesRequired : '',
   };
-  const valid = !errors.name && !errors.phone && !errors.roles;
+  const valid = !errors.name && !errors.phone && !errors.roles && opensToComplete(defaultScreen);
 
   const toggleRole = (role: StaffRole) =>
     setRoles((current) => (current.includes(role) ? current.filter((r) => r !== role) : [...current, role]));
@@ -84,7 +87,18 @@ export function StaffUserDialog({ open, user, onClose, onSaved }: StaffUserDialo
   const handleSubmit = () => {
     setTouched(true);
     if (!valid) return;
-    const data = { name: name.trim(), roles, language, branchIds, ...(phone.trim() ? { phone: phone.trim() } : {}) };
+    // Send defaultScreen only when it changed (null clears it), so an old screen never blocks other edits.
+    // Cast until orval regenerates the DTOs with defaultScreen.
+    const before = (user as { defaultScreen?: StaffDefaultScreen } | undefined)?.defaultScreen ?? null;
+    const screenChanged = JSON.stringify(before) !== JSON.stringify(defaultScreen);
+    const data = {
+      name: name.trim(),
+      roles,
+      language,
+      branchIds,
+      ...(phone.trim() ? { phone: phone.trim() } : {}),
+      ...(screenChanged ? { defaultScreen } : {}),
+    } as Parameters<typeof create.mutate>[0]['data'];
     if (user) {
       update.mutate(
         { id: user.id, data },
@@ -199,6 +213,7 @@ export function StaffUserDialog({ open, user, onClose, onSaved }: StaffUserDialo
             <FormattedMessage {...messages.feeDeskNeedsBranch} />
           </Alert>
         )}
+        <OpensToField value={defaultScreen} onChange={setDefaultScreen} touched={touched} enabled={open} />
         <TextField
           select
           size="small"
