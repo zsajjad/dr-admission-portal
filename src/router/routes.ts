@@ -33,6 +33,9 @@ export const routes = {
     edit: (id: string) => `/admission/edit/${id}`,
     detail: (id: string) => `/admission/${id}`,
   },
+  verification: {
+    listing: '/verification',
+  },
   students: {
     listing: '/students',
     profile: (id: string) => `/students/${id}`,

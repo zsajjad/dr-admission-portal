@@ -76,6 +76,10 @@ export default defineMessages({
     id: `${scope}.sections`,
     defaultMessage: 'Sections',
   },
+  verification: {
+    id: `${scope}.verification`,
+    defaultMessage: 'Verification',
+  },
   syncReview: {
     id: `${scope}.syncReview`,
     defaultMessage: 'Flagged staff app work',

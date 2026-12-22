@@ -25,10 +25,11 @@ import {
 
 import type { PanelCompetency, PanelResultRow } from '@/providers/service/panelInterview/panelInterview.schemas';
 
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+
 import { DecisionChip } from '../../components/ClassChoiceChip';
 import { LoadError } from '../../components/LoadError';
 import { ResultDrawer } from '../../components/ResultDrawer';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { usePanelResults } from '../../hooks/usePanelData';
 import messages from '../../messages';
 import { classLabel, groupLabel, NUMERIC, showDateTime, showRating } from '../../utils';

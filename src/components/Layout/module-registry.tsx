@@ -70,6 +70,12 @@ export const MODULE_REGISTRY = {
     href: routes.admission.listing,
     icon: 'admissions',
   },
+  verification: {
+    title: <FormattedMessage {...messages.verification} />,
+    href: routes.verification.listing,
+    icon: 'verification',
+    permissions: [Permission.admissionsverify],
+  },
   students: {
     title: <FormattedMessage {...messages.students} />,
     href: routes.students.listing,

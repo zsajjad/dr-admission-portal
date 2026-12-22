@@ -9037,6 +9037,357 @@
         ]
       }
     },
+    "/admission-verification": {
+      "get": {
+        "operationId": "AdmissionVerificationController_findAll",
+        "parameters": [
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to take",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "includeInActive",
+            "required": false,
+            "in": "query",
+            "description": "Include deactivated records",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tab",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationQueueTab"
+            }
+          },
+          {
+            "name": "sessionId",
+            "required": false,
+            "in": "query",
+            "description": "Session; the current session when empty",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "description": "Only this branch (Tiflan, Muhibaan, Nasiran)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of the GR number, the student's name or the father's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAdmissionVerificationsResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: admissions.verify"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Admission Verification"
+        ],
+        "x-permissions": [
+          "admissions.verify"
+        ]
+      }
+    },
+    "/admission-verification/{admissionId}": {
+      "get": {
+        "operationId": "AdmissionVerificationController_findOne",
+        "parameters": [
+          {
+            "name": "admissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailAdmissionVerificationsResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: admissions.verify"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Admission Verification"
+        ],
+        "x-permissions": [
+          "admissions.verify"
+        ]
+      }
+    },
+    "/admission-verification/{admissionId}/check": {
+      "post": {
+        "operationId": "AdmissionVerificationController_check",
+        "parameters": [
+          {
+            "name": "admissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckAdmissionVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckAdmissionVerificationResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: admissions.verify"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Admission Verification"
+        ],
+        "x-permissions": [
+          "admissions.verify"
+        ]
+      }
+    },
+    "/admission-verification/{admissionId}/verify": {
+      "post": {
+        "operationId": "AdmissionVerificationController_verify",
+        "parameters": [
+          {
+            "name": "admissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyAdmissionVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyAdmissionVerificationResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: admissions.verify"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Admission Verification"
+        ],
+        "x-permissions": [
+          "admissions.verify"
+        ]
+      }
+    },
+    "/admission-verification/{admissionId}/unclear": {
+      "post": {
+        "operationId": "AdmissionVerificationController_unclear",
+        "parameters": [
+          {
+            "name": "admissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnclearAdmissionVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnclearAdmissionVerificationResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: admissions.verify"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Admission Verification"
+        ],
+        "x-permissions": [
+          "admissions.verify"
+        ]
+      }
+    },
     "/session-dashboard/overview": {
       "get": {
         "description": "**Applied** is every active admission that is not REJECTED and not DUPLICATE_MERGED; the other steps\nare counted out of applied: **verified** (status VERIFIED or CONFIRMED), **fee paid**, **finalized**, **placed** (has\na section) and **interviewed** (has a teacher interview).\n\nThe comparison session is shown twice: its final numbers, and its numbers **on the same day of its cycle**. Days are\ncounted from each session's start date in Pakistan time, because Ramzan moves about 11 days earlier every year. An\napplication counts on the day it was created, a fee on the day it was marked paid, a finalization on the day it was\ndone. Same-day numbers are left out when either session has no start date.\n\nAlso: new against returning applicants, and fee collection by day.",
@@ -24552,7 +24903,8 @@
           "families.manage",
           "families.remind",
           "panel.view",
-          "panel.manage"
+          "panel.manage",
+          "admissions.verify"
         ]
       },
       "PermissionDefinition": {
@@ -33305,6 +33657,324 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "VerificationQueueTab": {
+        "type": "string",
+        "enum": [
+          "TO_VERIFY",
+          "MANUAL",
+          "NO_DOCUMENT"
+        ]
+      },
+      "VerificationStudent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fatherName": {
+            "type": "string"
+          },
+          "identityProofAssetId": {
+            "type": "string",
+            "description": "The uploaded B-form or birth certificate"
+          }
+        },
+        "required": [
+          "id",
+          "grNumber",
+          "name",
+          "fatherName"
+        ]
+      },
+      "VerificationBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "VerificationClassLevel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassLevelGroup"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "group"
+        ]
+      },
+      "AdmissionVerification": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionStatus"
+              }
+            ]
+          },
+          "verificationNote": {
+            "type": "string",
+            "description": "Why the queue sent it to a manual check"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the family applied"
+          },
+          "isFeePaid": {
+            "type": "boolean"
+          },
+          "student": {
+            "$ref": "#/components/schemas/VerificationStudent"
+          },
+          "branch": {
+            "$ref": "#/components/schemas/VerificationBranch"
+          },
+          "classLevel": {
+            "$ref": "#/components/schemas/VerificationClassLevel"
+          }
+        },
+        "required": [
+          "admissionId",
+          "status",
+          "createdAt",
+          "isFeePaid",
+          "student",
+          "branch",
+          "classLevel"
+        ]
+      },
+      "VerificationTabCounts": {
+        "type": "object",
+        "properties": {
+          "TO_VERIFY": {
+            "type": "number"
+          },
+          "MANUAL": {
+            "type": "number"
+          },
+          "NO_DOCUMENT": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "TO_VERIFY",
+          "MANUAL",
+          "NO_DOCUMENT"
+        ]
+      },
+      "ListAdmissionVerificationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total number of records"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdmissionVerification"
+            }
+          },
+          "tabCounts": {
+            "description": "How many each tab holds under the same filters",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTabCounts"
+              }
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "data",
+          "tabCounts"
+        ]
+      },
+      "DetailAdmissionVerificationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdmissionVerification"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CheckAdmissionVerificationDto": {
+        "type": "object",
+        "properties": {
+          "dateOfBirth": {
+            "type": "string",
+            "description": "The birth date read off the document, YYYY-MM-DD",
+            "example": "2016-03-12"
+          }
+        },
+        "required": [
+          "dateOfBirth"
+        ]
+      },
+      "CheckAdmissionVerificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "boolean",
+            "description": "The typed date is the one on record"
+          },
+          "recordDateOfBirth": {
+            "type": "string",
+            "description": "The birth date on record, YYYY-MM-DD. Only when it differs."
+          },
+          "classNow": {
+            "description": "The class now",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationClassLevel"
+              }
+            ]
+          },
+          "classAfter": {
+            "description": "The class after the correction. Only when the correction moves the student.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationClassLevel"
+              }
+            ]
+          },
+          "classOverridden": {
+            "type": "boolean",
+            "description": "An admin chose the class by hand, so a correction doesn't move it"
+          },
+          "leavesSection": {
+            "type": "boolean",
+            "description": "Moving class takes the student out of their section"
+          }
+        },
+        "required": [
+          "matches",
+          "classNow",
+          "classOverridden",
+          "leavesSection"
+        ]
+      },
+      "VerifyAdmissionVerificationDto": {
+        "type": "object",
+        "properties": {
+          "dateOfBirth": {
+            "type": "string",
+            "description": "The birth date read off the document, YYYY-MM-DD",
+            "example": "2016-03-12"
+          },
+          "correctDateOfBirth": {
+            "type": "boolean",
+            "description": "Required when the date differs from the record: replace the record with it",
+            "default": false
+          }
+        },
+        "required": [
+          "dateOfBirth"
+        ]
+      },
+      "VerifyAdmissionVerificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "dobCorrected": {
+            "type": "boolean",
+            "description": "The birth date on record was replaced"
+          },
+          "classChanged": {
+            "type": "boolean",
+            "description": "The class moved with the corrected birth date"
+          },
+          "sectionCleared": {
+            "type": "boolean",
+            "description": "The student left their section because the class moved"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdmissionVerification"
+          }
+        },
+        "required": [
+          "message",
+          "dobCorrected",
+          "classChanged",
+          "sectionCleared",
+          "data"
+        ]
+      },
+      "UnclearAdmissionVerificationDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "What is wrong with the document",
+            "example": "Photo is blurred"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "UnclearAdmissionVerificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdmissionVerification"
+          }
+        },
+        "required": [
+          "message",
+          "data"
         ]
       },
       "SessionDashboardSessionRef": {
