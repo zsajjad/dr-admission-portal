@@ -2,7 +2,16 @@ import { StaffDeviceEntity, StaffLoginCodeStatus, StaffRole } from '@/providers/
 
 import messages from './messages';
 
-export const STAFF_ROLES: StaffRole[] = [StaffRole.TEACHER, StaffRole.TRAINER, StaffRole.TESTER, StaffRole.FEE_DESK];
+export const STAFF_ROLES: StaffRole[] = [
+  StaffRole.TEACHER,
+  StaffRole.TRAINER,
+  StaffRole.TESTER,
+  StaffRole.FEE_DESK,
+  StaffRole.PANEL_KIOSK,
+  StaffRole.PANEL_DESK,
+  StaffRole.PANELIST,
+  StaffRole.PANEL_HELPER,
+];
 
 export const roleMessage = (role: StaffRole) => messages[`role${role}`];
 export const roleHintMessage = (role: StaffRole) => messages[`role${role}Hint`];

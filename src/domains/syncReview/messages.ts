@@ -10,7 +10,7 @@ export default defineMessages({
   intro: {
     id: `${scope}.intro`,
     defaultMessage:
-      'The staff app flags two kinds of work for the office: work a phone sent after it was logged out, and attendance marked for an earlier day. It was saved when it arrived. Check it, then mark it reviewed.',
+      'The staff app flags work for the office: work a phone sent after it was logged out, and attendance marked for an earlier day, which were saved when they arrived; and panel answers or marks the server refused, which were not saved. Check it, then mark it reviewed.',
   },
   toReview: { id: `${scope}.toReview`, defaultMessage: 'To review' },
   reviewed: { id: `${scope}.reviewed`, defaultMessage: 'Reviewed' },
@@ -33,6 +33,65 @@ export default defineMessages({
   reasonSENT_AFTER_LOGOUT: { id: `${scope}.reasonSENT_AFTER_LOGOUT`, defaultMessage: 'Sent after logout' },
   reasonLATE_DAY: { id: `${scope}.reasonLATE_DAY`, defaultMessage: 'Earlier day' },
   reasonLATE_GRADE: { id: `${scope}.reasonLATE_GRADE`, defaultMessage: 'Late grade' },
+  reasonPANEL_REFUSED: { id: `${scope}.reasonPANEL_REFUSED`, defaultMessage: 'Panel item refused' },
+  reasonPANEL_REFUSEDHint: {
+    id: `${scope}.reasonPANEL_REFUSEDHint`,
+    defaultMessage: 'A panel tablet sent this but the server did not save it. The tablet showed the same note.',
+  },
+  typePanelAnswers: {
+    id: `${scope}.typePanelAnswers`,
+    defaultMessage: 'Questionnaire answers: {student} · GR {gr} ({answers} answers)',
+  },
+  typePanelRate: {
+    id: `${scope}.typePanelRate`,
+    defaultMessage:
+      'Panel marks: {student} · GR {gr}{place, select, none {} other { · {place}}} · seat {position} ({ratings} ratings{pick, select, none {} other {, class {pick}}})',
+  },
+  unknownStudent: { id: `${scope}.unknownStudent`, defaultMessage: 'unknown student' },
+  panelCodeLabel: { id: `${scope}.panelCodeLabel`, defaultMessage: 'Why it was refused' },
+  panelCodeALREADY_GROUPED: {
+    id: `${scope}.panelCodeALREADY_GROUPED`,
+    defaultMessage: 'The student answered again after being put in a group or given a class.',
+  },
+  panelCodeADMISSION_NOT_FOUND: {
+    id: `${scope}.panelCodeADMISSION_NOT_FOUND`,
+    defaultMessage: 'No admission with this GR in this session. The GR may have been typed wrong.',
+  },
+  panelCodeNOT_IN_BAND: {
+    id: `${scope}.panelCodeNOT_IN_BAND`,
+    defaultMessage: 'The student is not in Muhibaan 9–12 or Nasiran, so has no panel interview.',
+  },
+  panelCodeGROUP_NOT_FOUND: {
+    id: `${scope}.panelCodeGROUP_NOT_FOUND`,
+    defaultMessage: 'The group was not found (cancelled, or in another branch).',
+  },
+  panelCodeNOT_IN_GROUP: {
+    id: `${scope}.panelCodeNOT_IN_GROUP`,
+    defaultMessage: 'The student was no longer in this group (moved or the group was changed).',
+  },
+  panelCodeINVALID_CLASS: {
+    id: `${scope}.panelCodeINVALID_CLASS`,
+    defaultMessage: 'The class picked is not one this student can be given.',
+  },
+  panelCodeROLE_REQUIRED: {
+    id: `${scope}.panelCodeROLE_REQUIRED`,
+    defaultMessage: 'This staff login does not have the role for this (questionnaire tablet or panelist).',
+  },
+  panelCodeDEVICE_REVOKED: {
+    id: `${scope}.panelCodeDEVICE_REVOKED`,
+    defaultMessage: 'Made after the tablet was logged out.',
+  },
+  panelCodeCLOCK_WRONG: { id: `${scope}.panelCodeCLOCK_WRONG`, defaultMessage: "The tablet's clock was wrong." },
+  panelCodeVALIDATION: {
+    id: `${scope}.panelCodeVALIDATION`,
+    defaultMessage: 'What the tablet sent was incomplete or did not match the questions. See the note below.',
+  },
+  panelCodeOTHER: { id: `${scope}.panelCodeOTHER`, defaultMessage: 'See the note below.' },
+  firstAnswersKept: {
+    id: `${scope}.firstAnswersKept`,
+    defaultMessage:
+      'The first answers were kept: they are what the panel saw. These later answers were not saved. Nothing to fix unless the first answers were wrong.',
+  },
   reasonSENT_AFTER_LOGOUTHint: {
     id: `${scope}.reasonSENT_AFTER_LOGOUTHint`,
     defaultMessage: 'The phone was logged out, then sent work it had made before the logout.',

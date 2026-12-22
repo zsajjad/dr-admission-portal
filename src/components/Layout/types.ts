@@ -15,6 +15,8 @@ export interface NavItemConfig {
   items?: NavItemConfig[];
   /** Shown only to admins with at least one of these */
   permissions?: Permission[];
+  /** With permissions: shown to admins without them too (while core rolls a new permission out) */
+  orAdmin?: boolean;
   /** Shown only to super admins */
   superAdminOnly?: boolean;
   /** Shown only to super admins and admins (not teachers) */

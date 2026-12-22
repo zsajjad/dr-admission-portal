@@ -31,7 +31,7 @@ const NAV_GROUPS: NavGroupConfig[] = [
   {
     key: 'session',
     heading: navMessages.session,
-    items: ['sections', 'questionSets', 'results', 'resultRules', 'trainings', 'syncReview'],
+    items: ['sections', 'questionSets', 'panelInterviews', 'results', 'resultRules', 'trainings', 'syncReview'],
   },
   { key: 'staff', heading: navMessages.staff, items: ['staffUsers', 'adminUsers', 'adminPermissions'] },
   { key: 'setup', heading: navMessages.setup, items: ['branches', 'van', 'schools', 'auditLog'] },
@@ -43,11 +43,13 @@ const toNavItem = (moduleKey: ModuleKey): NavItemConfig => {
     href: string;
     icon: string;
     permissions?: NavItemConfig['permissions'];
+    orAdmin?: boolean;
+    matcher?: NavItemConfig['matcher'];
     superAdminOnly?: boolean;
     adminOnly?: boolean;
   } = MODULE_REGISTRY[moduleKey];
-  const { title, href, icon, permissions, superAdminOnly, adminOnly } = entry;
-  return { key: moduleKey, title, href, icon, permissions, superAdminOnly, adminOnly };
+  const { title, href, icon, permissions, orAdmin, matcher, superAdminOnly, adminOnly } = entry;
+  return { key: moduleKey, title, href, icon, permissions, orAdmin, matcher, superAdminOnly, adminOnly };
 };
 
 /** Every nav item, flat, in the side nav's order (e.g. to find the current page's title). */
@@ -61,7 +63,7 @@ export interface NavGroup {
 
 /**
  * The nav groups with the items the signed-in admin may open (items with permissions are hidden
- * without one of them). Groups left empty are dropped.
+ * without one of them, unless the item is also open to admins). Groups left empty are dropped.
  */
 export function useNavGroups(): NavGroup[] {
   const { has, isSuperAdmin, isAdmin } = usePermissions();
@@ -74,7 +76,7 @@ export function useNavGroups(): NavGroup[] {
           .map(toNavItem)
           .filter(
             (item) =>
-              (!item.permissions || has(...item.permissions)) &&
+              (!item.permissions || has(...item.permissions) || (item.orAdmin && isAdmin)) &&
               (!item.superAdminOnly || isSuperAdmin) &&
               (!item.adminOnly || isAdmin),
           ),

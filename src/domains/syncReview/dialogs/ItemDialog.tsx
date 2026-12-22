@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  Alert,
+  AlertTitle,
   Box,
   Button,
   Chip,
@@ -20,7 +22,7 @@ import { StaffSyncReviewItem } from '@/providers/service/app.schemas';
 
 import { FormattedMessage } from '@/theme/FormattedMessage';
 
-import { useDescribeItem } from '../hooks/useDescribeItem';
+import { panelOf, useDescribeItem } from '../hooks/useDescribeItem';
 import messages from '../messages';
 
 /** Everything about one flagged item, including what the phone sent */
@@ -49,6 +51,22 @@ export function ItemDialog({ item, onClose }: { item: StaffSyncReviewItem | null
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               <FormattedMessage {...messages[`reason${item.flagReason}Hint`]} />
             </Typography>
+            {panelOf(item) && (item.flagReason as string) === 'PANEL_REFUSED' && (
+              <Alert severity={panelOf(item)!.firstAnswersKept ? 'info' : 'warning'} sx={{ mb: 2 }}>
+                <AlertTitle>
+                  <FormattedMessage {...messages.panelCodeLabel} /> · {panelOf(item)!.reasonCode}
+                </AlertTitle>
+                <FormattedMessage
+                  {...(messages[`panelCode${panelOf(item)!.reasonCode}` as keyof typeof messages] ??
+                    messages.panelCodeOTHER)}
+                />
+                {panelOf(item)!.firstAnswersKept && (
+                  <Typography variant="body2" sx={{ mt: 1 }}>
+                    <FormattedMessage {...messages.firstAnswersKept} />
+                  </Typography>
+                )}
+              </Alert>
+            )}
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid size={{ xs: 6, md: 4 }}>
                 <Field

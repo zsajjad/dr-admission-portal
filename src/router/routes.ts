@@ -103,6 +103,14 @@ export const routes = {
     ledger: '/trainings/ledger',
     reports: '/trainings/reports',
   },
+  panelInterviews: {
+    home: '/panel-interviews',
+    live: '/panel-interviews/live',
+    results: '/panel-interviews/results',
+    roster: '/panel-interviews/roster',
+    calibration: '/panel-interviews/calibration',
+    questionnaire: '/panel-interviews/questionnaire',
+  },
   planningChat: {
     listing: '/planning-chat',
     conversation: (id: string) => `/planning-chat?c=${id}`,

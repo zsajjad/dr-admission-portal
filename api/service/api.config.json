@@ -20098,6 +20098,1755 @@
         ]
       }
     },
+    "/staff/panel/config": {
+      "get": {
+        "operationId": "PanelStaffController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Cache it: the kiosk works offline from it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_KIOSK or PANEL_DESK or PANELIST or PANEL_HELPER)"
+          },
+          "404": {
+            "description": "`code`: NO_SESSION or NO_QUESTIONNAIRE"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/lookup": {
+      "get": {
+        "operationId": "PanelStaffController_lookup",
+        "parameters": [
+          {
+            "name": "gr",
+            "required": true,
+            "in": "query",
+            "description": "A GR, current or old, as read from the card’s QR code",
+            "schema": {
+              "example": "9221-0-12-000123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelLookup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_KIOSK or PANEL_DESK)"
+          },
+          "404": {
+            "description": "`code`: ADMISSION_NOT_FOUND, with `gr`"
+          },
+          "409": {
+            "description": "`code`: NOT_IN_BAND, with `gr`"
+          },
+          "429": {
+            "description": "More than 120 lookups a minute"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/desk": {
+      "get": {
+        "operationId": "PanelStaffController_desk",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_DESK)"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/groups": {
+      "post": {
+        "operationId": "PanelStaffController_formGroup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormPanelGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "State BENCH. `groupNo` left out: the lowest free number this evening (the desk’s nextGroupNo). A repeat requestId returns the same group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`code`: GROUP_SIZE (more than maxGroupSize), or DUPLICATE_GR with `gr`"
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_DESK)"
+          },
+          "404": {
+            "description": "`code`: ADMISSION_NOT_FOUND with `gr`, or ROOM_NOT_FOUND"
+          },
+          "409": {
+            "description": "`code`: ALREADY_GROUPED or NOT_IN_BAND, with `gr`; BENCH_TAKEN; or GROUP_NO_TAKEN with `groupNo` (another group that isn’t cancelled has that number this evening in the branch)"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/groups/{id}/start": {
+      "post": {
+        "operationId": "PanelStaffController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IN_ROOM; endsAt = start + slot. Repeating it is harmless.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_HELPER)"
+          },
+          "404": {
+            "description": "`code`: GROUP_NOT_FOUND"
+          },
+          "409": {
+            "description": "`code`: ROOM_BUSY or WRONG_STATE"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/groups/{id}/decide": {
+      "post": {
+        "operationId": "PanelStaffController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecidePanelGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DECIDED. Changes each admission's class level. Re-sending replaces the decisions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`code`: INVALID_CLASS (not one of the seat’s classOptions: under 18, 9–12; 18 and over, 9–12 or N) or NOT_IN_GROUP, with `admissionId`"
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_HELPER)"
+          },
+          "404": {
+            "description": "`code`: GROUP_NOT_FOUND"
+          },
+          "409": {
+            "description": "`code`: WRONG_STATE (not started, or cancelled)"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/groups/{id}/cancel": {
+      "post": {
+        "operationId": "PanelStaffController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "BENCH or IN_ROOM only; the students go back to the queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelOk"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_DESK or PANEL_HELPER)"
+          },
+          "404": {
+            "description": "`code`: GROUP_NOT_FOUND"
+          },
+          "409": {
+            "description": "`code`: WRONG_STATE"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/rooms/{roomId}/state": {
+      "get": {
+        "operationId": "PanelStaffController_roomState",
+        "parameters": [
+          {
+            "name": "roomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Poll every 3 s while visible; re-render when `version` changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANELIST or PANEL_HELPER or PANEL_DESK)"
+          },
+          "404": {
+            "description": "`code`: ROOM_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/panel-interview/live": {
+      "get": {
+        "operationId": "PanelInterviewController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelLive"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/results": {
+      "get": {
+        "operationId": "PanelInterviewController_results",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Name or GR",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "In-band students, decided first (newest first), then by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelResults"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/results/{admissionId}": {
+      "get": {
+        "operationId": "PanelInterviewController_detail",
+        "parameters": [
+          {
+            "name": "admissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelResultDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          },
+          "404": {
+            "description": "Not an admission of the current session"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/setup": {
+      "get": {
+        "operationId": "PanelSetupController_setup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetup"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "The session's questionnaire, questions and competencies (inactive too) and the lock",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/settings": {
+      "patch": {
+        "operationId": "PanelSetupController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePanelSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: the message lists what is wrong"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Title, slot minutes, group title and largest group; creates the questionnaire if none",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/questions": {
+      "post": {
+        "operationId": "PanelSetupController_createQuestion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePanelQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: the message lists what is wrong"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "409": {
+            "description": "QUESTIONNAIRE_LOCKED: students have answered, so only text edits are allowed"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Add a question at the end",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/questions/order": {
+      "put": {
+        "operationId": "PanelSetupController_reorderQuestions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPanelSetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "409": {
+            "description": "QUESTIONNAIRE_LOCKED: students have answered, so only text edits are allowed; ORDER_MISMATCH: the list isn't every question"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Reorder the questions: every question id, each once",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/questions/{id}": {
+      "patch": {
+        "operationId": "PanelSetupController_updateQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePanelQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: the message lists what is wrong"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND"
+          },
+          "409": {
+            "description": "QUESTIONNAIRE_LOCKED: students have answered, so only text edits are allowed"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Edit a question; once students have answered, the kind and option keys must stay",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      },
+      "delete": {
+        "operationId": "PanelSetupController_deleteQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND"
+          },
+          "409": {
+            "description": "QUESTIONNAIRE_LOCKED: students have answered, so only text edits are allowed"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Delete a question (refused once students have answered: deactivate it instead)",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/questions/{id}/deactivate": {
+      "delete": {
+        "operationId": "PanelSetupController_deactivateQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "The kiosk skips the question from its next student (allowed after answers)",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/questions/{id}/activate": {
+      "patch": {
+        "operationId": "PanelSetupController_activateQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "QUESTION_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Ask the question again from the next student",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/competencies": {
+      "post": {
+        "operationId": "PanelSetupController_createCompetency",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePanelCompetencyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: the message lists what is wrong"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "409": {
+            "description": "DUPLICATE_NAME"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Add a competency at the end",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/competencies/order": {
+      "put": {
+        "operationId": "PanelSetupController_reorderCompetencies",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPanelSetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "409": {
+            "description": "ORDER_MISMATCH: the list isn't every competency"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Reorder the competencies: every competency id, each once",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/competencies/{id}": {
+      "patch": {
+        "operationId": "PanelSetupController_updateCompetency",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePanelCompetencyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION: the message lists what is wrong"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "COMPETENCY_NOT_FOUND"
+          },
+          "409": {
+            "description": "DUPLICATE_NAME"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Edit a competency; deactivating one mid-evening is allowed (ratings given stay)",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/competencies/{id}/deactivate": {
+      "delete": {
+        "operationId": "PanelSetupController_deactivateCompetency",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "COMPETENCY_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Panels stop seeing the competency at their next refresh (ratings given stay)",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/setup/competencies/{id}/activate": {
+      "patch": {
+        "operationId": "PanelSetupController_activateCompetency",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSetupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.manage"
+          },
+          "404": {
+            "description": "COMPETENCY_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Panels rate the competency from their next refresh",
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.manage"
+        ]
+      }
+    },
+    "/panel-interview/roster": {
+      "get": {
+        "operationId": "PanelReportController_roster",
+        "parameters": [
+          {
+            "name": "roomId",
+            "required": false,
+            "in": "query",
+            "description": "Only this panel (room id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "evening",
+            "required": false,
+            "in": "query",
+            "description": "Only this evening (yyyy-mm-dd, Asia/Karachi)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per panel, its groups in the order they were formed, with seats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelRoster"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/roster/export": {
+      "get": {
+        "operationId": "PanelReportController_rosterCsv",
+        "parameters": [
+          {
+            "name": "roomId",
+            "required": false,
+            "in": "query",
+            "description": "Only this panel (room id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "evening",
+            "required": false,
+            "in": "query",
+            "description": "Only this evening (yyyy-mm-dd, Asia/Karachi)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The roster as CSV, one row per seat"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/calibration": {
+      "get": {
+        "operationId": "PanelReportController_calibration",
+        "parameters": [
+          {
+            "name": "roomId",
+            "required": false,
+            "in": "query",
+            "description": "Only this panel (room id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "evening",
+            "required": false,
+            "in": "query",
+            "description": "Only this evening (yyyy-mm-dd, Asia/Karachi)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per panelist and per panel; groups that were not cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelCalibration"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/staff/panel/groups/{groupId}/photos": {
+      "post": {
+        "operationId": "PanelPhotoStaffController_upload",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "clientId"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG, PNG or WebP, up to 3 MB"
+                  },
+                  "clientId": {
+                    "type": "string",
+                    "description": "The app's key for the photo (8–64 of A-Z a-z 0-9 - _)"
+                  },
+                  "takenAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "position": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "B",
+                      "C"
+                    ],
+                    "description": "Whose sheet, if known"
+                  },
+                  "width": {
+                    "type": "integer"
+                  },
+                  "height": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "A repeat clientId returns the same photo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSheetPhoto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`code`: VALIDATION (no file, not an image, bad clientId)"
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_HELPER)"
+          },
+          "404": {
+            "description": "`code`: GROUP_NOT_FOUND"
+          },
+          "413": {
+            "description": "Over 3 MB"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/staff/panel/groups/{groupId}/photos/{photoId}": {
+      "delete": {
+        "operationId": "PanelPhotoStaffController_remove",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "photoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelOk"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`code`: TOKEN_INVALID, TOKEN_EXPIRED or DEVICE_REVOKED"
+          },
+          "403": {
+            "description": "`code`: ROLE_REQUIRED (needs PANEL_HELPER)"
+          },
+          "404": {
+            "description": "Not a photo of this group"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "staff-jwt": []
+          }
+        ],
+        "tags": [
+          "Staff App: Panel Interviews"
+        ]
+      }
+    },
+    "/panel-interview/groups/{groupId}/photos": {
+      "get": {
+        "operationId": "PanelPhotoAdminController_list",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PanelSheetPhotoBrief"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          },
+          "404": {
+            "description": "`code`: GROUP_NOT_FOUND (not a group of the current session)"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
+    "/panel-interview/photos/{photoId}": {
+      "get": {
+        "operationId": "PanelPhotoAdminController_file",
+        "parameters": [
+          {
+            "name": "photoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo (or a redirect to a short-lived link when stored in the bucket)"
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: panel.view"
+          },
+          "404": {
+            "description": "No such photo"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "tags": [
+          "Panel Interviews"
+        ],
+        "x-permissions": [
+          "panel.view"
+        ]
+      }
+    },
     "/staff/fee-desk/admissions": {
       "get": {
         "operationId": "StaffFeeDeskController_search",
@@ -21341,7 +23090,7 @@
   "tags": [],
   "servers": [
     {
-      "url": "http://localhost:4195",
+      "url": "http://localhost:4100",
       "description": "Local"
     }
   ],
@@ -22801,7 +24550,9 @@
           "reports.chat",
           "families.read",
           "families.manage",
-          "families.remind"
+          "families.remind",
+          "panel.view",
+          "panel.manage"
         ]
       },
       "PermissionDefinition": {
@@ -37137,7 +38888,11 @@
           "TEACHER",
           "TRAINER",
           "TESTER",
-          "FEE_DESK"
+          "FEE_DESK",
+          "PANEL_KIOSK",
+          "PANEL_DESK",
+          "PANELIST",
+          "PANEL_HELPER"
         ]
       },
       "StaffLanguage": {
@@ -37145,6 +38900,51 @@
         "enum": [
           "ur",
           "en"
+        ]
+      },
+      "StaffDefaultScreenKind": {
+        "type": "string",
+        "enum": [
+          "PANEL_KIOSK",
+          "PANEL_DESK",
+          "PANELIST",
+          "PANEL_HELPER"
+        ]
+      },
+      "PanelPosition": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ],
+        "description": "Needed for PANELIST"
+      },
+      "StaffDefaultScreenDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreenKind"
+              }
+            ]
+          },
+          "roomId": {
+            "type": "string",
+            "description": "Panel room. Needed for PANELIST and PANEL_HELPER."
+          },
+          "position": {
+            "description": "Needed for PANELIST",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelPosition"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ]
       },
       "CreateStaffUserDto": {
@@ -37177,11 +38977,48 @@
             "items": {
               "type": "string"
             }
+          },
+          "defaultScreen": {
+            "nullable": true,
+            "description": "Position accounts: the screen the staff app opens after sign-in and on every start. The kind needs the role of the same name; the room must be an active panel room of the current session in one of the user's branches. On update, null clears it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreenDto"
+              }
+            ]
           }
         },
         "required": [
           "name",
           "roles"
+        ]
+      },
+      "StaffDefaultScreen": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreenKind"
+              }
+            ]
+          },
+          "roomId": {
+            "type": "string",
+            "description": "Panel room. PANELIST and PANEL_HELPER only."
+          },
+          "position": {
+            "description": "PANELIST only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelPosition"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ]
       },
       "StaffDeviceEntity": {
@@ -37305,6 +39142,14 @@
               "type": "string"
             }
           },
+          "defaultScreen": {
+            "description": "Position accounts: the screen the staff app opens after sign-in and on every start",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreen"
+              }
+            ]
+          },
           "activeDevices": {
             "type": "number",
             "description": "Phones logged in now"
@@ -37403,6 +39248,14 @@
               "type": "string"
             }
           },
+          "defaultScreen": {
+            "description": "Position accounts: the screen the staff app opens after sign-in and on every start",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreen"
+              }
+            ]
+          },
           "activeDevices": {
             "type": "number",
             "description": "Phones logged in now"
@@ -37477,6 +39330,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "defaultScreen": {
+            "nullable": true,
+            "description": "Position accounts: the screen the staff app opens after sign-in and on every start. The kind needs the role of the same name; the room must be an active panel room of the current session in one of the user's branches. On update, null clears it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreenDto"
+              }
+            ]
           }
         }
       },
@@ -37593,6 +39456,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/StaffLanguage"
+              }
+            ]
+          },
+          "defaultScreen": {
+            "nullable": true,
+            "description": "Position accounts: the screen to open after sign-in and on every start (null: home)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffDefaultScreen"
               }
             ]
           }
@@ -38086,7 +39959,7 @@
           },
           "payload": {
             "type": "object",
-            "description": "attendance.mark: { sectionId, date: \"YYYY-MM-DD\" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }."
+            "description": "attendance.mark: { sectionId, date: \"YYYY-MM-DD\" (Karachi), absentAdmissionIds: string[] }. test.recheck (TESTER): StaffRecheckPayloadDto { grNumber, marks: [{ trainingId, marks, steps?, comment? }] }. panel.answers (PANEL_KIOSK): { sessionId, questionnaireId, grNumber, answers: { questionId: key or ranking }, durationsMs? }. panel.rate (PANELIST): { groupId, admissionId, position: A|B|C, ratings: { competencyId: 1..4 }, classPick? }."
           },
           "clientTime": {
             "type": "string",
@@ -38167,6 +40040,11 @@
           "MARKS_INVALID",
           "INVALID_RETRAIN_SET",
           "NOT_DUE",
+          "NOT_IN_BAND",
+          "ALREADY_GROUPED",
+          "GROUP_NOT_FOUND",
+          "NOT_IN_GROUP",
+          "INVALID_CLASS",
           "SENT_AFTER_LOGOUT",
           "LATE_DAY",
           "LATE_GRADE",
@@ -44644,6 +46522,2433 @@
           "lateGrade"
         ]
       },
+      "PanelQuestionKind": {
+        "type": "string",
+        "enum": [
+          "CHOOSE",
+          "RANK",
+          "ABOUT"
+        ]
+      },
+      "PanelOption": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "textUr": {
+            "type": "string"
+          },
+          "textEn": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string",
+            "description": "A word or two for the panel grid"
+          }
+        },
+        "required": [
+          "key",
+          "textUr",
+          "textEn",
+          "short"
+        ]
+      },
+      "PanelQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "promptUr": {
+            "type": "string"
+          },
+          "promptEn": {
+            "type": "string"
+          },
+          "shortLabel": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelOption"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "kind",
+          "promptUr",
+          "promptEn",
+          "shortLabel",
+          "options"
+        ]
+      },
+      "PanelQuestionnaire": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelQuestion"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "questions"
+        ]
+      },
+      "PanelCompetency": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "low": {
+            "type": "string",
+            "description": "What a 1 looks like"
+          },
+          "high": {
+            "type": "string",
+            "description": "What a 4 looks like"
+          },
+          "order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameUr",
+          "low",
+          "high",
+          "order"
+        ]
+      },
+      "PanelRoom": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order"
+        ]
+      },
+      "PanelConfig": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "slotMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "questionnaire": {
+            "$ref": "#/components/schemas/PanelQuestionnaire"
+          },
+          "competencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCompetency"
+            }
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelRoom"
+            }
+          },
+          "groupTitle": {
+            "type": "string",
+            "example": "G",
+            "description": "Printed before a group number: \"G\" + 17 → \"G17\""
+          },
+          "maxGroupSize": {
+            "type": "number",
+            "example": 5,
+            "description": "The largest group the desk may send"
+          }
+        },
+        "required": [
+          "sessionId",
+          "sessionName",
+          "slotMinutes",
+          "questionnaire",
+          "competencies",
+          "rooms",
+          "groupTitle",
+          "maxGroupSize"
+        ]
+      },
+      "PanelClassChoice": {
+        "type": "string",
+        "enum": [
+          "9",
+          "10",
+          "11",
+          "12",
+          "N"
+        ]
+      },
+      "PanelLookupGroupState": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "BENCH",
+          "IN_ROOM",
+          "DECIDED",
+          "CANCELLED"
+        ]
+      },
+      "PanelLookup": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "age": {
+            "type": "number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classByAge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "answered": {
+            "type": "boolean"
+          },
+          "groupState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelLookupGroupState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "admissionId",
+          "grNumber",
+          "name",
+          "age",
+          "gender",
+          "classByAge",
+          "answered",
+          "groupState"
+        ]
+      },
+      "PanelGroupState": {
+        "type": "string",
+        "enum": [
+          "BENCH",
+          "IN_ROOM",
+          "DECIDED",
+          "CANCELLED"
+        ]
+      },
+      "GroupBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupNo": {
+            "type": "number",
+            "description": "From the chit set; unique per branch per evening among groups not cancelled"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelGroupState"
+              }
+            ]
+          },
+          "seats": {
+            "type": "number"
+          },
+          "formedAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "groupNo",
+          "label",
+          "state",
+          "seats",
+          "formedAt",
+          "startedAt",
+          "endsAt"
+        ]
+      },
+      "DeskRoom": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GroupBrief"
+              }
+            ]
+          },
+          "bench": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GroupBrief"
+              }
+            ]
+          },
+          "decidedGroups": {
+            "type": "number"
+          },
+          "lastDecidedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "current",
+          "bench",
+          "decidedGroups",
+          "lastDecidedAt"
+        ]
+      },
+      "DeskQueueRow": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "age": {
+            "type": "number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classByAge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "answeredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "admissionId",
+          "grNumber",
+          "name",
+          "age",
+          "gender",
+          "classByAge",
+          "answeredAt"
+        ]
+      },
+      "PanelTotals": {
+        "type": "object",
+        "properties": {
+          "inBand": {
+            "type": "number"
+          },
+          "answered": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number"
+          },
+          "inGroups": {
+            "type": "number"
+          },
+          "decided": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "inBand",
+          "answered",
+          "waiting",
+          "inGroups",
+          "decided"
+        ]
+      },
+      "DeskState": {
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskRoom"
+            }
+          },
+          "queue": {
+            "description": "Answered and not in a live group, oldest answer first (max 60)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskQueueRow"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PanelTotals"
+          },
+          "nextGroupNo": {
+            "type": "number",
+            "description": "The lowest group number free this evening in your branches"
+          }
+        },
+        "required": [
+          "serverTime",
+          "rooms",
+          "queue",
+          "totals",
+          "nextGroupNo"
+        ]
+      },
+      "FormPanelGroupDto": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string"
+          },
+          "grNumbers": {
+            "description": "Seat 1 (the panel’s left) first; 1 to maxGroupSize GRs",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "description": "A UUID made by the desk; a repeat returns the same group"
+          },
+          "groupNo": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 999,
+            "description": "The number on the chits handed out (1..999). Left out: the desk’s nextGroupNo."
+          }
+        },
+        "required": [
+          "roomId",
+          "grNumbers",
+          "requestId"
+        ]
+      },
+      "PanelLastYear": {
+        "type": "object",
+        "properties": {
+          "band": {
+            "description": "GREEN, AMBER or RED as on the fee desk counter card; NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterBand"
+              }
+            ]
+          },
+          "sessionName": {
+            "type": "string",
+            "nullable": true,
+            "example": "DR1447",
+            "description": "Null for NEW"
+          },
+          "classLevelCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "Muhibaan9-G",
+            "description": "Null for NEW"
+          },
+          "result": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalResultStatus"
+              }
+            ]
+          },
+          "scorePct": {
+            "type": "number",
+            "nullable": true,
+            "example": 82.5,
+            "description": "Final total as a percentage of maxTotal"
+          },
+          "theoryPct": {
+            "type": "number",
+            "nullable": true
+          },
+          "branchRank": {
+            "type": "number",
+            "nullable": true,
+            "description": "Only students who passed have a rank"
+          },
+          "rankedOf": {
+            "type": "number",
+            "nullable": true
+          },
+          "attendancePct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "band",
+          "sessionName",
+          "classLevelCode",
+          "result",
+          "scorePct",
+          "theoryPct",
+          "branchRank",
+          "rankedOf",
+          "attendancePct"
+        ]
+      },
+      "PanelSeat": {
+        "type": "object",
+        "properties": {
+          "seatNo": {
+            "type": "number",
+            "description": "1 is on the panel’s left"
+          },
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "age": {
+            "type": "number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classByAge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "classOptions": {
+            "type": "array",
+            "description": "Under 18: 9, 10, 11, 12. 18 and over: 9, 10, 11, 12 and N, in that order.",
+            "items": {
+              "$ref": "#/components/schemas/PanelClassChoice"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "questionId → answer; null until the answers arrive"
+          },
+          "lastYear": {
+            "description": "Always present; band NEW for a first-year student",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelLastYear"
+              }
+            ]
+          }
+        },
+        "required": [
+          "seatNo",
+          "admissionId",
+          "grNumber",
+          "name",
+          "age",
+          "gender",
+          "classByAge",
+          "classOptions",
+          "answers",
+          "lastYear"
+        ]
+      },
+      "StarterGroup": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The option key (RANK: the first choice)"
+          },
+          "short": {
+            "type": "string"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "short",
+          "seats"
+        ]
+      },
+      "Starter": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "shortLabel": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StarterGroup"
+            }
+          }
+        },
+        "required": [
+          "questionId",
+          "order",
+          "shortLabel",
+          "kind",
+          "groups"
+        ]
+      },
+      "PanelGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "groupNo": {
+            "type": "number",
+            "description": "From the chit set; unique per branch per evening among groups not cancelled"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelGroupState"
+              }
+            ]
+          },
+          "formedAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelSeat"
+            }
+          },
+          "starters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Starter"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "roomId",
+          "groupNo",
+          "label",
+          "state",
+          "formedAt",
+          "startedAt",
+          "endsAt",
+          "seats",
+          "starters"
+        ]
+      },
+      "PanelDecisionItemDto": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "choice": {
+            "description": "One of the seat’s classOptions: under 18, 9–12; 18 and over, 9–12 or N",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "admissionId",
+          "choice"
+        ]
+      },
+      "DecidePanelGroupDto": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelDecisionItemDto"
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ]
+      },
+      "PanelOk": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "LastDecided": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "groupNo": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "decisions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "9",
+                "10",
+                "11",
+                "12",
+                "N"
+              ]
+            }
+          }
+        },
+        "required": [
+          "groupId",
+          "groupNo",
+          "label",
+          "decisions"
+        ]
+      },
+      "PositionMarks": {
+        "type": "object",
+        "properties": {
+          "ratings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "description": "admissionId → competencyId → 1..4"
+          },
+          "picks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "9",
+                "10",
+                "11",
+                "12",
+                "N"
+              ]
+            }
+          }
+        },
+        "required": [
+          "ratings",
+          "picks"
+        ]
+      },
+      "RoomMarks": {
+        "type": "object",
+        "properties": {
+          "A": {
+            "$ref": "#/components/schemas/PositionMarks"
+          },
+          "B": {
+            "$ref": "#/components/schemas/PositionMarks"
+          },
+          "C": {
+            "$ref": "#/components/schemas/PositionMarks"
+          }
+        }
+      },
+      "RoomState": {
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Changes whenever anything in the room changes"
+          },
+          "room": {
+            "$ref": "#/components/schemas/PanelRoom"
+          },
+          "current": {
+            "nullable": true,
+            "description": "IN_ROOM",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelGroup"
+              }
+            ]
+          },
+          "bench": {
+            "nullable": true,
+            "description": "BENCH, next in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelGroup"
+              }
+            ]
+          },
+          "lastDecided": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastDecided"
+              }
+            ]
+          },
+          "marks": {
+            "description": "For `current` only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomMarks"
+              }
+            ]
+          }
+        },
+        "required": [
+          "serverTime",
+          "version",
+          "room",
+          "current",
+          "bench",
+          "lastDecided",
+          "marks"
+        ]
+      },
+      "PanelLiveCurrent": {
+        "type": "object",
+        "properties": {
+          "groupNo": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "seats": {
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupNo",
+          "label",
+          "seats",
+          "startedAt",
+          "endsAt"
+        ]
+      },
+      "PanelLiveBench": {
+        "type": "object",
+        "properties": {
+          "groupNo": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "seats": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "groupNo",
+          "label",
+          "seats"
+        ]
+      },
+      "PanelLiveRoom": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelLiveCurrent"
+              }
+            ]
+          },
+          "bench": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelLiveBench"
+              }
+            ]
+          },
+          "decidedGroups": {
+            "type": "number"
+          },
+          "decidedStudents": {
+            "type": "number"
+          },
+          "avgMinutesPerGroup": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "current",
+          "bench",
+          "decidedGroups",
+          "decidedStudents",
+          "avgMinutesPerGroup"
+        ]
+      },
+      "PanelLive": {
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "slotMinutes": {
+            "type": "number"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelLiveRoom"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PanelTotals"
+          },
+          "throughputPerHour": {
+            "type": "number",
+            "description": "Students decided in the last 60 minutes"
+          },
+          "projectedFinishAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the students answered but not yet decided should be through"
+          },
+          "firstAnswerAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the first answer of the session arrived (client time): the start of the evening"
+          }
+        },
+        "required": [
+          "serverTime",
+          "sessionName",
+          "slotMinutes",
+          "rooms",
+          "totals",
+          "throughputPerHour",
+          "projectedFinishAt",
+          "firstAnswerAt"
+        ]
+      },
+      "PanelResultRow": {
+        "type": "object",
+        "properties": {
+          "admissionId": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "age": {
+            "type": "number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classByAge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "decision": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "classLevelCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "room": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupNo": {
+            "type": "number",
+            "nullable": true
+          },
+          "groupLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "groupTitle + groupNo, e.g. \"G17\""
+          },
+          "averages": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "nullable": true
+            },
+            "description": "competencyId → average rating"
+          },
+          "overall": {
+            "type": "number",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "admissionId",
+          "grNumber",
+          "name",
+          "age",
+          "gender",
+          "classByAge",
+          "decision",
+          "classLevelCode",
+          "room",
+          "groupNo",
+          "groupLabel",
+          "averages",
+          "overall",
+          "decidedAt"
+        ]
+      },
+      "PanelResults": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelResultRow"
+            }
+          },
+          "competencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCompetency"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "rows",
+          "competencies"
+        ]
+      },
+      "PanelResultAnswer": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "shortLabel": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "valueText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "order",
+          "shortLabel",
+          "kind",
+          "value",
+          "valueText"
+        ]
+      },
+      "PanelResultRating": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelPosition"
+              }
+            ]
+          },
+          "staffName": {
+            "type": "string"
+          },
+          "competencyId": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "position",
+          "staffName",
+          "competencyId",
+          "rating"
+        ]
+      },
+      "PanelResultPick": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelPosition"
+              }
+            ]
+          },
+          "staffName": {
+            "type": "string"
+          },
+          "choice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "staffName",
+          "choice"
+        ]
+      },
+      "PanelResultSeat": {
+        "type": "object",
+        "properties": {
+          "seatNo": {
+            "type": "number"
+          },
+          "admissionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seatNo",
+          "admissionId",
+          "name"
+        ]
+      },
+      "PanelSheetPhotoBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Relative to the API base: GET it with the admin headers (it is not a public link)",
+            "example": "/panel-interview/photos/2b0c…"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "staffName": {
+            "type": "string",
+            "description": "The helper who took it"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "takenAt",
+          "staffName",
+          "position"
+        ]
+      },
+      "PanelResultGroup": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string"
+          },
+          "groupNo": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "description": "groupTitle + groupNo, e.g. \"G17\"",
+            "example": "G17"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelResultSeat"
+            }
+          },
+          "photos": {
+            "description": "Photos of the panelists' paper sheets, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelSheetPhotoBrief"
+            }
+          }
+        },
+        "required": [
+          "room",
+          "groupNo",
+          "label",
+          "seats",
+          "photos"
+        ]
+      },
+      "PanelResultDetail": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "$ref": "#/components/schemas/PanelResultRow"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelResultAnswer"
+            }
+          },
+          "ratings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelResultRating"
+            }
+          },
+          "picks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelResultPick"
+            }
+          },
+          "group": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelResultGroup"
+              }
+            ]
+          }
+        },
+        "required": [
+          "row",
+          "answers",
+          "ratings",
+          "picks",
+          "group"
+        ]
+      },
+      "PanelSetupQuestionnaire": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slotMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "groupTitle": {
+            "type": "string",
+            "example": "G"
+          },
+          "maxGroupSize": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slotMinutes",
+          "groupTitle",
+          "maxGroupSize"
+        ]
+      },
+      "PanelSetupOption": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "A"
+          },
+          "textUr": {
+            "type": "string"
+          },
+          "textEn": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string",
+            "description": "A word or two for the panel grid"
+          }
+        },
+        "required": [
+          "key",
+          "textUr",
+          "textEn",
+          "short"
+        ]
+      },
+      "PanelSetupQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "promptUr": {
+            "type": "string"
+          },
+          "promptEn": {
+            "type": "string"
+          },
+          "shortLabel": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelSetupOption"
+            }
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive questions are kept but the kiosk skips them"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "kind",
+          "promptUr",
+          "promptEn",
+          "shortLabel",
+          "options",
+          "isActive"
+        ]
+      },
+      "PanelSetupCompetency": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "low": {
+            "type": "string",
+            "description": "What a 1 looks like"
+          },
+          "high": {
+            "type": "string",
+            "description": "What a 4 looks like"
+          },
+          "order": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "ratings": {
+            "type": "number",
+            "description": "Ratings given on it so far"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameUr",
+          "low",
+          "high",
+          "order",
+          "isActive",
+          "ratings"
+        ]
+      },
+      "PanelSetupLock": {
+        "type": "object",
+        "properties": {
+          "locked": {
+            "type": "boolean",
+            "description": "True once any student has answered: only text edits are allowed"
+          },
+          "answered": {
+            "type": "number",
+            "description": "Students who have answered this questionnaire"
+          }
+        },
+        "required": [
+          "locked",
+          "answered"
+        ]
+      },
+      "PanelSetupLimits": {
+        "type": "object",
+        "properties": {
+          "titleMax": {
+            "type": "number"
+          },
+          "slotMinutesMin": {
+            "type": "number"
+          },
+          "slotMinutesMax": {
+            "type": "number"
+          },
+          "groupTitleMax": {
+            "type": "number"
+          },
+          "maxGroupSizeMin": {
+            "type": "number"
+          },
+          "maxGroupSizeMax": {
+            "type": "number"
+          },
+          "questionsMax": {
+            "type": "number"
+          },
+          "promptMax": {
+            "type": "number"
+          },
+          "shortLabelMax": {
+            "type": "number"
+          },
+          "optionsMin": {
+            "type": "number"
+          },
+          "optionsMax": {
+            "type": "number"
+          },
+          "rankOptionsMin": {
+            "type": "number"
+          },
+          "optionTextMax": {
+            "type": "number"
+          },
+          "optionShortMax": {
+            "type": "number"
+          },
+          "optionShortHint": {
+            "type": "number",
+            "description": "Option short labels longer than this may be cut off on the panel grid"
+          },
+          "competenciesMax": {
+            "type": "number"
+          },
+          "competencyNameMax": {
+            "type": "number"
+          },
+          "competencyLevelMax": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "titleMax",
+          "slotMinutesMin",
+          "slotMinutesMax",
+          "groupTitleMax",
+          "maxGroupSizeMin",
+          "maxGroupSizeMax",
+          "questionsMax",
+          "promptMax",
+          "shortLabelMax",
+          "optionsMin",
+          "optionsMax",
+          "rankOptionsMin",
+          "optionTextMax",
+          "optionShortMax",
+          "optionShortHint",
+          "competenciesMax",
+          "competencyNameMax",
+          "competencyLevelMax"
+        ]
+      },
+      "PanelSetup": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "questionnaire": {
+            "description": "Absent until the settings are first saved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelSetupQuestionnaire"
+              }
+            ]
+          },
+          "questions": {
+            "description": "In order, inactive ones included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelSetupQuestion"
+            }
+          },
+          "competencies": {
+            "description": "In order, inactive ones included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelSetupCompetency"
+            }
+          },
+          "lock": {
+            "$ref": "#/components/schemas/PanelSetupLock"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PanelSetupLimits"
+          }
+        },
+        "required": [
+          "sessionId",
+          "sessionName",
+          "questions",
+          "competencies",
+          "lock",
+          "limits"
+        ]
+      },
+      "UpdatePanelSettingsDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Senior panel questionnaire"
+          },
+          "slotMinutes": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 60,
+            "example": 20
+          },
+          "groupTitle": {
+            "type": "string",
+            "maxLength": 6,
+            "example": "G",
+            "description": "Printed before the group number: \"G17\""
+          },
+          "maxGroupSize": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 5
+          }
+        }
+      },
+      "PanelSetupResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "data": {
+            "description": "The whole setup after the change",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelSetup"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "data"
+        ]
+      },
+      "PanelOptionInputDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "A",
+            "description": "One letter, A to Z; unique in the question. RANK answers join the keys."
+          },
+          "textUr": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "textEn": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "short": {
+            "type": "string",
+            "maxLength": 16,
+            "description": "A word or two for the panel grid (aim for 14 or fewer)"
+          }
+        },
+        "required": [
+          "key",
+          "textUr",
+          "textEn",
+          "short"
+        ]
+      },
+      "CreatePanelQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "promptUr": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Shown first on the kiosk, right to left"
+          },
+          "promptEn": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "shortLabel": {
+            "type": "string",
+            "maxLength": 18,
+            "description": "The row label in the panel's grid"
+          },
+          "options": {
+            "description": "2 to 4 options (RANK: at least 3), in the order shown",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelOptionInputDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "promptUr",
+          "promptEn",
+          "shortLabel",
+          "options"
+        ]
+      },
+      "ReorderPanelSetupDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Every id, each once, in the new order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "UpdatePanelQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelQuestionKind"
+              }
+            ]
+          },
+          "promptUr": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Shown first on the kiosk, right to left"
+          },
+          "promptEn": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "shortLabel": {
+            "type": "string",
+            "maxLength": 18,
+            "description": "The row label in the panel's grid"
+          },
+          "options": {
+            "description": "2 to 4 options (RANK: at least 3), in the order shown",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelOptionInputDto"
+            }
+          }
+        }
+      },
+      "CreatePanelCompetencyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "Depth"
+          },
+          "nameUr": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "low": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What a 1 looks like"
+          },
+          "high": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What a 4 looks like"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "nameUr",
+          "low",
+          "high"
+        ]
+      },
+      "UpdatePanelCompetencyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "Depth"
+          },
+          "nameUr": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "low": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What a 1 looks like"
+          },
+          "high": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What a 4 looks like"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "PanelRosterSeat": {
+        "type": "object",
+        "properties": {
+          "seatNo": {
+            "type": "number",
+            "description": "1 is on the panel’s left"
+          },
+          "admissionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "age": {
+            "type": "number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "classByAge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelClassChoice"
+              }
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "9",
+              "10",
+              "11",
+              "12",
+              "N"
+            ],
+            "nullable": true
+          },
+          "classLevelCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "The class level the decision became"
+          }
+        },
+        "required": [
+          "seatNo",
+          "admissionId",
+          "name",
+          "grNumber",
+          "age",
+          "gender",
+          "classByAge",
+          "decision",
+          "classLevelCode"
+        ]
+      },
+      "PanelRosterGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupNo": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "example": "G12"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelGroupState"
+              }
+            ]
+          },
+          "evening": {
+            "type": "string",
+            "description": "yyyy-mm-dd, Asia/Karachi"
+          },
+          "formedAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When it was decided or cancelled"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelRosterSeat"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "groupNo",
+          "label",
+          "state",
+          "evening",
+          "formedAt",
+          "startedAt",
+          "endedAt",
+          "seats"
+        ]
+      },
+      "PanelRosterPanel": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "groups": {
+            "description": "In the order they were formed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelRosterGroup"
+            }
+          }
+        },
+        "required": [
+          "roomId",
+          "room",
+          "groups"
+        ]
+      },
+      "PanelRoster": {
+        "type": "object",
+        "properties": {
+          "sessionName": {
+            "type": "string"
+          },
+          "evenings": {
+            "description": "Evenings with groups, newest first (yyyy-mm-dd)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelRosterPanel"
+            }
+          }
+        },
+        "required": [
+          "sessionName",
+          "evenings",
+          "panels"
+        ]
+      },
+      "PanelCalibrationCompetency": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PanelCalibrationThresholds": {
+        "type": "object",
+        "properties": {
+          "leniency": {
+            "type": "number"
+          },
+          "agreementPercent": {
+            "type": "number"
+          },
+          "extremesPercent": {
+            "type": "number"
+          },
+          "minStudents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "leniency",
+          "agreementPercent",
+          "extremesPercent",
+          "minStudents"
+        ]
+      },
+      "PanelCalibrationFlag": {
+        "type": "string",
+        "enum": [
+          "LENIENT",
+          "HARSH",
+          "LOW_AGREEMENT",
+          "EXTREMES"
+        ]
+      },
+      "PanelCalibrationPanelist": {
+        "type": "object",
+        "properties": {
+          "staffUserId": {
+            "type": "string"
+          },
+          "staffName": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PanelPosition"
+              }
+            ]
+          },
+          "groups": {
+            "type": "number"
+          },
+          "students": {
+            "type": "number",
+            "description": "Students rated"
+          },
+          "means": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "nullable": true
+            },
+            "description": "Mean rating per competency id"
+          },
+          "overall": {
+            "type": "number",
+            "nullable": true
+          },
+          "leniency": {
+            "type": "number",
+            "nullable": true,
+            "description": "Their mean minus the other two on the same students"
+          },
+          "spread": {
+            "type": "number",
+            "nullable": true,
+            "description": "Standard deviation of their ratings"
+          },
+          "onesPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "foursPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "picksCompared": {
+            "type": "number",
+            "description": "Students with both their pick and a decision"
+          },
+          "agreementPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "picksAboveAge": {
+            "type": "number"
+          },
+          "picksBelowAge": {
+            "type": "number"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCalibrationFlag"
+            }
+          }
+        },
+        "required": [
+          "staffUserId",
+          "staffName",
+          "roomId",
+          "room",
+          "position",
+          "groups",
+          "students",
+          "means",
+          "overall",
+          "leniency",
+          "spread",
+          "onesPercent",
+          "foursPercent",
+          "picksCompared",
+          "agreementPercent",
+          "picksAboveAge",
+          "picksBelowAge",
+          "flags"
+        ]
+      },
+      "PanelDecisionMix": {
+        "type": "object",
+        "properties": {
+          "9": {
+            "type": "number"
+          },
+          "10": {
+            "type": "number"
+          },
+          "11": {
+            "type": "number"
+          },
+          "12": {
+            "type": "number"
+          },
+          "N": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "9",
+          "10",
+          "11",
+          "12",
+          "N"
+        ]
+      },
+      "PanelCalibrationPanel": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "decidedGroups": {
+            "type": "number"
+          },
+          "decidedStudents": {
+            "type": "number"
+          },
+          "avgMinutesPerGroup": {
+            "type": "number",
+            "nullable": true
+          },
+          "helperOverrides": {
+            "type": "number",
+            "description": "Decisions that differ from a 2-of-3 majority pick"
+          },
+          "majorityDecisions": {
+            "type": "number",
+            "description": "Decisions that had a 2-of-3 majority pick"
+          },
+          "mixUnder18": {
+            "$ref": "#/components/schemas/PanelDecisionMix"
+          },
+          "mix18Plus": {
+            "$ref": "#/components/schemas/PanelDecisionMix"
+          }
+        },
+        "required": [
+          "roomId",
+          "room",
+          "decidedGroups",
+          "decidedStudents",
+          "avgMinutesPerGroup",
+          "helperOverrides",
+          "majorityDecisions",
+          "mixUnder18",
+          "mix18Plus"
+        ]
+      },
+      "PanelCalibration": {
+        "type": "object",
+        "properties": {
+          "sessionName": {
+            "type": "string"
+          },
+          "competencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCalibrationCompetency"
+            }
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/PanelCalibrationThresholds"
+          },
+          "panelists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCalibrationPanelist"
+            }
+          },
+          "panels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PanelCalibrationPanel"
+            }
+          }
+        },
+        "required": [
+          "sessionName",
+          "competencies",
+          "thresholds",
+          "panelists",
+          "panels"
+        ]
+      },
+      "PanelSheetPhoto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string",
+            "description": "The key the app sent"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "nullable": true
+          },
+          "mime": {
+            "type": "string",
+            "example": "image/jpeg"
+          },
+          "bytes": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "groupId",
+          "position",
+          "mime",
+          "bytes",
+          "width",
+          "height",
+          "takenAt"
+        ]
+      },
       "FeeDeskAdmissionSummary": {
         "type": "object",
         "properties": {
@@ -45167,7 +49472,8 @@
         "enum": [
           "SENT_AFTER_LOGOUT",
           "LATE_DAY",
-          "LATE_GRADE"
+          "LATE_GRADE",
+          "PANEL_REFUSED"
         ]
       },
       "StaffSyncReviewStaffUser": {
@@ -45242,6 +49548,58 @@
           "branchCode"
         ]
       },
+      "StaffSyncReviewPanel": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "example": "ALREADY_GROUPED",
+            "description": "Why it was refused (OTHER if not refused)"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "grNumber": {
+            "type": "string"
+          },
+          "panelName": {
+            "type": "string",
+            "example": "Panel 1",
+            "description": "panel.rate: the room"
+          },
+          "groupLabel": {
+            "type": "string",
+            "example": "G17",
+            "description": "panel.rate: the group"
+          },
+          "position": {
+            "type": "string",
+            "example": "A",
+            "description": "panel.rate: the panelist seat"
+          },
+          "answers": {
+            "type": "number",
+            "description": "panel.answers: questions answered"
+          },
+          "ratings": {
+            "type": "number",
+            "description": "panel.rate: ratings sent"
+          },
+          "classPick": {
+            "type": "string",
+            "example": "10",
+            "description": "panel.rate: class picked"
+          },
+          "firstAnswersKept": {
+            "type": "boolean",
+            "description": "panel.answers refused as ALREADY_GROUPED: the answers already saved (the first ones) were kept"
+          }
+        },
+        "required": [
+          "reasonCode",
+          "firstAnswersKept"
+        ]
+      },
       "StaffSyncReviewItem": {
         "type": "object",
         "properties": {
@@ -45300,6 +49658,19 @@
               }
             ]
           },
+          "status": {
+            "type": "string",
+            "example": "flagged",
+            "description": "flagged (applied, to check) or rejected (refused panel item)"
+          },
+          "panel": {
+            "description": "For panel.answers and panel.rate items",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffSyncReviewPanel"
+              }
+            ]
+          },
           "reviewedAt": {
             "format": "date-time",
             "type": "string"
@@ -45318,7 +49689,8 @@
           "clientTime",
           "receivedAt",
           "flagReason",
-          "staffUser"
+          "staffUser",
+          "status"
         ]
       },
       "ListStaffSyncReviewsResponseDto": {

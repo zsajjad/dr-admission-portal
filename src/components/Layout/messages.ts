@@ -104,6 +104,10 @@ export default defineMessages({
     id: `${scope}.trainings`,
     defaultMessage: 'Fiqh trainings',
   },
+  panelInterviews: {
+    id: `${scope}.panelInterviews`,
+    defaultMessage: 'Panel interviews',
+  },
   resultRules: {
     id: `${scope}.resultRules`,
     defaultMessage: 'Pass marks',

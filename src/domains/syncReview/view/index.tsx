@@ -43,7 +43,11 @@ import { ReviewDialog } from '../dialogs/ReviewDialog';
 import { useDescribeItem } from '../hooks/useDescribeItem';
 import messages from '../messages';
 
-const REASONS: StaffSyncFlagReason[] = [StaffSyncFlagReason.SENT_AFTER_LOGOUT, StaffSyncFlagReason.LATE_DAY];
+const REASONS = [
+  StaffSyncFlagReason.SENT_AFTER_LOGOUT,
+  StaffSyncFlagReason.LATE_DAY,
+  'PANEL_REFUSED' as StaffSyncFlagReason,
+];
 const emptySelection = (): GridRowSelectionModel => ({ type: 'include', ids: new Set() });
 
 /**
@@ -116,7 +120,13 @@ export function SyncReviewView() {
             <Chip
               size="small"
               variant="outlined"
-              color={row.flagReason === StaffSyncFlagReason.SENT_AFTER_LOGOUT ? 'warning' : 'info'}
+              color={
+                (row.flagReason as string) === 'PANEL_REFUSED'
+                  ? 'error'
+                  : row.flagReason === StaffSyncFlagReason.SENT_AFTER_LOGOUT
+                    ? 'warning'
+                    : 'info'
+              }
               label={<FormattedMessage {...messages[`reason${row.flagReason}`]} />}
             />
           </Tooltip>

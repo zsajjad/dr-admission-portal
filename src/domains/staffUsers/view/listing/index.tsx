@@ -35,6 +35,7 @@ import { routes } from '@/router/routes';
 
 import { extractNetworkError } from '@/utils/extractNetworkError';
 
+import { OpensToChip, StaffDefaultScreen, usePanelRooms } from '../../components/OpensTo';
 import { RoleChips } from '../../components/RoleChips';
 import { StaffUserDialog } from '../../dialogs/StaffUserDialog';
 import messages from '../../messages';
@@ -80,6 +81,7 @@ export function StaffUsersListing() {
   const { data: branches } = useBranchControllerFindAll({ take: 100 });
   const branchCode = useMemo(() => new Map((branches?.data || []).map((b) => [b.id, b.code])), [branches?.data]);
 
+  const panelRooms = usePanelRooms();
   const columns: GridColDef<StaffUserEntity>[] = useMemo(
     () => [
       {
@@ -105,6 +107,7 @@ export function StaffUsersListing() {
         renderCell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
             <RoleChips roles={row.roles} />
+            <OpensToChip screen={(row as { defaultScreen?: StaffDefaultScreen }).defaultScreen} rooms={panelRooms} />
           </Box>
         ),
       },
@@ -132,7 +135,17 @@ export function StaffUsersListing() {
         ),
       },
     ],
-    [text.staffId, text.name, text.roles, text.branches, text.phone, text.activePhones, text.status, branchCode],
+    [
+      text.staffId,
+      text.name,
+      text.roles,
+      text.branches,
+      text.phone,
+      text.activePhones,
+      text.status,
+      branchCode,
+      panelRooms,
+    ],
   );
 
   const selectedIds = [...selection.ids].map(String);

@@ -53,6 +53,17 @@ export default defineMessages({
   roleTRAINER: { id: `${scope}.roleTRAINER`, defaultMessage: 'Trainer' },
   roleTESTER: { id: `${scope}.roleTESTER`, defaultMessage: 'Tester' },
   roleFEE_DESK: { id: `${scope}.roleFEE_DESK`, defaultMessage: 'Fee desk' },
+  rolePANEL_KIOSK: { id: `${scope}.rolePANEL_KIOSK`, defaultMessage: 'Panel kiosk' },
+  rolePANEL_DESK: { id: `${scope}.rolePANEL_DESK`, defaultMessage: 'Panel desk' },
+  rolePANELIST: { id: `${scope}.rolePANELIST`, defaultMessage: 'Panelist' },
+  rolePANEL_HELPER: { id: `${scope}.rolePANEL_HELPER`, defaultMessage: 'Panel helper' },
+  rolePANEL_KIOSKHint: {
+    id: `${scope}.rolePANEL_KIOSKHint`,
+    defaultMessage: 'Tablet where students answer the questions',
+  },
+  rolePANEL_DESKHint: { id: `${scope}.rolePANEL_DESKHint`, defaultMessage: 'Seat groups and send them to a panel' },
+  rolePANELISTHint: { id: `${scope}.rolePANELISTHint`, defaultMessage: 'Rate students in a panel room' },
+  rolePANEL_HELPERHint: { id: `${scope}.rolePANEL_HELPERHint`, defaultMessage: 'Confirm each student’s class' },
   roleTEACHERHint: {
     id: `${scope}.roleTEACHERHint`,
     defaultMessage: 'Attendance, exam marks and interviews for their sections',

@@ -48,6 +48,7 @@ import { routes } from '@/router/routes';
 
 import { extractNetworkError } from '@/utils/extractNetworkError';
 
+import { OpensToChip, StaffDefaultScreen, usePanelRooms } from '../../components/OpensTo';
 import { RoleChips } from '../../components/RoleChips';
 import { ActivationDialog } from '../../dialogs/ActivationDialog';
 import { LoginCodeDialog } from '../../dialogs/LoginCodeDialog';
@@ -171,6 +172,9 @@ function Header({ user, onDialog }: { user: StaffUserDetail; onDialog: (d: Dialo
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join('');
+  // Cast until orval regenerates StaffUserDetail with defaultScreen.
+  const defaultScreen = (user as { defaultScreen?: StaffDefaultScreen | null }).defaultScreen ?? null;
+  const panelRooms = usePanelRooms(!!defaultScreen?.roomId);
 
   return (
     <Card sx={cardStyle}>
@@ -195,9 +199,10 @@ function Header({ user, onDialog }: { user: StaffUserDetail; onDialog: (d: Dialo
                 label={<FormattedMessage {...(user.isActive ? messages.active : messages.deactivated)} />}
               />
             </Stack>
-            <Box sx={{ mt: 1 }}>
+            <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
               <RoleChips roles={user.roles} />
-            </Box>
+              <OpensToChip screen={defaultScreen} rooms={panelRooms} />
+            </Stack>
             <Grid container spacing={2} sx={{ mt: 1.5 }}>
               <Grid size={{ xs: 6, md: 3 }}>
                 <Field label={<FormattedMessage {...messages.phone} />} value={user.phone} dir="ltr" />
