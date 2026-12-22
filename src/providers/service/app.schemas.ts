@@ -544,6 +544,7 @@ export const Permission = {
   familiesremind: 'families.remind',
   panelview: 'panel.view',
   panelmanage: 'panel.manage',
+  admissionsverify: 'admissions.verify',
 } as const;
 
 export interface PermissionDefinition {
@@ -3749,6 +3750,117 @@ export interface EndFamilyMembershipDto {
   note?: string;
   /** Also mark the child "not siblings" with every remaining current member, so they are not suggested again */
   markNotSiblings?: boolean;
+}
+
+export type VerificationQueueTab = (typeof VerificationQueueTab)[keyof typeof VerificationQueueTab];
+
+export const VerificationQueueTab = {
+  TO_VERIFY: 'TO_VERIFY',
+  MANUAL: 'MANUAL',
+  NO_DOCUMENT: 'NO_DOCUMENT',
+} as const;
+
+export interface VerificationStudent {
+  id: string;
+  grNumber: string;
+  name: string;
+  fatherName: string;
+  /** The uploaded B-form or birth certificate */
+  identityProofAssetId?: string;
+}
+
+export interface VerificationBranch {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface VerificationClassLevel {
+  id: string;
+  code: string;
+  name: string;
+  group: ClassLevelGroup;
+}
+
+export interface AdmissionVerification {
+  admissionId: string;
+  status: AdmissionStatus;
+  /** Why the queue sent it to a manual check */
+  verificationNote?: string;
+  /** When the family applied */
+  createdAt: string;
+  isFeePaid: boolean;
+  student: VerificationStudent;
+  branch: VerificationBranch;
+  classLevel: VerificationClassLevel;
+}
+
+export interface VerificationTabCounts {
+  TO_VERIFY: number;
+  MANUAL: number;
+  NO_DOCUMENT: number;
+}
+
+export interface ListAdmissionVerificationsResponseDto {
+  /** Total number of records */
+  count: number;
+  data: AdmissionVerification[];
+  /** How many each tab holds under the same filters */
+  tabCounts: VerificationTabCounts;
+}
+
+export interface DetailAdmissionVerificationsResponseDto {
+  data: AdmissionVerification;
+}
+
+export interface CheckAdmissionVerificationDto {
+  /** The birth date read off the document, YYYY-MM-DD */
+  dateOfBirth: string;
+}
+
+export interface CheckAdmissionVerificationResponseDto {
+  /** The typed date is the one on record */
+  matches: boolean;
+  /** The birth date on record, YYYY-MM-DD. Only when it differs. */
+  recordDateOfBirth?: string;
+  /** The class now */
+  classNow: VerificationClassLevel;
+  /** The class after the correction. Only when the correction moves the student. */
+  classAfter?: VerificationClassLevel;
+  /** An admin chose the class by hand, so a correction doesn't move it */
+  classOverridden: boolean;
+  /** Moving class takes the student out of their section */
+  leavesSection: boolean;
+}
+
+export interface VerifyAdmissionVerificationDto {
+  /** The birth date read off the document, YYYY-MM-DD */
+  dateOfBirth: string;
+  /** Required when the date differs from the record: replace the record with it */
+  correctDateOfBirth?: boolean;
+}
+
+export interface VerifyAdmissionVerificationResponseDto {
+  /** Message of the action */
+  message: string;
+  /** The birth date on record was replaced */
+  dobCorrected: boolean;
+  /** The class moved with the corrected birth date */
+  classChanged: boolean;
+  /** The student left their section because the class moved */
+  sectionCleared: boolean;
+  data: AdmissionVerification;
+}
+
+export interface UnclearAdmissionVerificationDto {
+  /** What is wrong with the document */
+  note: string;
+}
+
+export interface UnclearAdmissionVerificationResponseDto {
+  /** Message of the action */
+  message: string;
+  data: AdmissionVerification;
 }
 
 export interface SessionDashboardSessionRef {
@@ -11251,6 +11363,32 @@ export type FamiliesControllerFindOneParams = {
   /** Default: the current session (the newest active one), with the household as it is now. Given: the household as of the session's start */
   sessionId?: string;
 };
+
+export type AdmissionVerificationControllerFindAllParams = {
+  /** Number of records to skip */
+  skip?: number;
+  /** Number of records to take */
+  take?: number;
+  /** Sort direction */
+  sortOrder?: AdmissionVerificationControllerFindAllSortOrder;
+  /** Include deactivated records */
+  includeInActive?: boolean;
+  tab?: VerificationQueueTab;
+  /** Session; the current session when empty */
+  sessionId?: string;
+  /** Only this branch (Tiflan, Muhibaan, Nasiran) */
+  branchId?: string;
+  /** Part of the GR number, the student's name or the father's name */
+  search?: string;
+};
+
+export type AdmissionVerificationControllerFindAllSortOrder =
+  (typeof AdmissionVerificationControllerFindAllSortOrder)[keyof typeof AdmissionVerificationControllerFindAllSortOrder];
+
+export const AdmissionVerificationControllerFindAllSortOrder = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
 
 export type SessionDashboardControllerGetOverviewParams = {
   /** The session to monitor. Default: the active session. */

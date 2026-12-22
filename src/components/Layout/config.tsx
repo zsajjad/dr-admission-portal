@@ -26,7 +26,16 @@ const NAV_GROUPS: NavGroupConfig[] = [
   {
     key: 'admissions',
     heading: navMessages.admissions,
-    items: ['admission', 'students', 'families', 'reminders', 'studentMerge', 'printing', 'interactionReport'],
+    items: [
+      'admission',
+      'verification',
+      'students',
+      'families',
+      'reminders',
+      'studentMerge',
+      'printing',
+      'interactionReport',
+    ],
   },
   {
     key: 'session',

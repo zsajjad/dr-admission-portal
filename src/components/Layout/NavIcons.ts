@@ -16,6 +16,8 @@ import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import ClassOutlinedIcon from '@mui/icons-material/ClassOutlined';
 import ClassRoundedIcon from '@mui/icons-material/ClassRounded';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
+import FactCheckRoundedIcon from '@mui/icons-material/FactCheckRounded';
 import FamilyRestroomOutlinedIcon from '@mui/icons-material/FamilyRestroomOutlined';
 import FamilyRestroomRoundedIcon from '@mui/icons-material/FamilyRestroomRounded';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
@@ -99,6 +101,10 @@ export const navIcons: Record<string, { filled: MuiIcon; outlined: MuiIcon }> = 
   sections: {
     filled: ClassRoundedIcon,
     outlined: ClassOutlinedIcon,
+  },
+  verification: {
+    filled: FactCheckRoundedIcon,
+    outlined: FactCheckOutlinedIcon,
   },
   syncReview: {
     filled: RuleRoundedIcon,
