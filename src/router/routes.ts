@@ -111,10 +111,6 @@ export const routes = {
     calibration: '/panel-interviews/calibration',
     questionnaire: '/panel-interviews/questionnaire',
   },
-  planningChat: {
-    listing: '/planning-chat',
-    conversation: (id: string) => `/planning-chat?c=${id}`,
-  },
   auth: {
     signIn: '/auth/sign-in',
     signUp: '/auth/sign-up',

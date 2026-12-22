@@ -12,7 +12,7 @@ export const PERMISSION_GROUPS: { key: string; title: MessageKey; codes: string[
     title: 'groupTrainings',
     codes: ['trainings.configure', 'trainings.manage', 'trainings.override', 'trainings.payouts'],
   },
-  { key: 'reports', title: 'groupReports', codes: ['reports.view', 'reports.chat', 'audit.view'] },
+  { key: 'reports', title: 'groupReports', codes: ['reports.view', 'audit.view'] },
 ];
 
 const KNOWN = new Set(PERMISSION_GROUPS.flatMap((g) => g.codes));
