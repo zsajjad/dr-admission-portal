@@ -939,6 +939,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1234,8 +1237,12 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
+        "summary": "Create a school; admissions typed with its name or a spelling are linked to it",
         "tags": [
           "School"
         ]
@@ -1347,16 +1354,26 @@
             }
           },
           {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Admins only: `true` active schools, `false` deactivated ones only, `all` both. Without it, active schools (or both with `includeInActive=true`). Everyone else always gets active schools.",
+            "schema": {
+              "$ref": "#/components/schemas/SchoolActiveFilter"
+            }
+          },
+          {
             "name": "sortBy",
             "required": false,
             "in": "query",
-            "description": "Sort by",
+            "description": "Sort by. `admissionCount` (admins only; others get name order) sorts most-used first unless `sortOrder=asc` is given, then by name.",
             "schema": {
               "type": "string",
               "enum": [
                 "name",
                 "createdAt",
-                "updatedAt"
+                "updatedAt",
+                "admissionCount"
               ]
             }
           }
@@ -1437,6 +1454,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Typed school names that match no school, most used first",
@@ -1483,6 +1503,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Create or update schools from a list; adds spellings and areas, never removes them",
@@ -1539,9 +1562,61 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Link admissions with a typed school name to the school with that spelling",
+        "tags": [
+          "School"
+        ]
+      }
+    },
+    "/school/bulk": {
+      "patch": {
+        "operationId": "SchoolController_bulkUpdate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateSchoolsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpdateSchoolsResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "Set the same type, fee band or medium on up to 500 schools (a field left out is kept; null clears it)",
         "tags": [
           "School"
         ]
@@ -1643,6 +1718,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1685,6 +1763,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1739,6 +1820,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Add typed names as spellings of this school and link the admissions that used them",
@@ -1794,6 +1878,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Fold a duplicate school into this one",
@@ -1839,6 +1926,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1883,6 +1973,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1922,6 +2015,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -1961,6 +2057,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2000,6 +2099,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2039,6 +2141,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2063,7 +2168,13 @@
             "x-channel": []
           },
           {
+            "x-portal-secret": []
+          },
+          {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2098,7 +2209,13 @@
             "x-channel": []
           },
           {
+            "x-portal-secret": []
+          },
+          {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2143,7 +2260,13 @@
             "x-channel": []
           },
           {
+            "x-portal-secret": []
+          },
+          {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2189,6 +2312,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2301,6 +2427,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2345,6 +2474,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2397,6 +2529,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2439,6 +2574,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2483,6 +2621,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2527,6 +2668,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2571,7 +2715,13 @@
             "x-channel": []
           },
           {
+            "x-portal-secret": []
+          },
+          {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2611,6 +2761,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2650,6 +2803,9 @@
           },
           {
             "x-channel": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2694,7 +2850,13 @@
             "x-channel": []
           },
           {
+            "x-portal-secret": []
+          },
+          {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2730,6 +2892,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2765,6 +2930,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2811,6 +2979,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2858,6 +3029,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2915,6 +3089,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -2972,6 +3149,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3123,6 +3303,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3161,6 +3344,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3199,6 +3385,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3247,6 +3436,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Create a new application constant",
@@ -3376,6 +3568,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Get all application constants",
@@ -3421,6 +3616,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Get application constant by key",
@@ -3476,6 +3674,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Update an application constant",
@@ -3519,6 +3720,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Deactivate an application constant",
@@ -3564,6 +3768,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Activate an application constant",
@@ -3610,6 +3817,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3822,6 +4032,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3864,6 +4077,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3908,6 +4124,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3952,6 +4171,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -3997,6 +4219,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4246,6 +4471,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4288,6 +4516,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4332,6 +4563,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4376,6 +4610,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4421,6 +4658,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4652,6 +4892,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4694,6 +4937,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4738,6 +4984,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4782,6 +5031,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -4827,6 +5079,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5029,6 +5284,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5071,6 +5329,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5115,6 +5376,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5159,6 +5423,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5262,6 +5529,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5316,6 +5586,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5360,6 +5633,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5412,6 +5688,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5457,6 +5736,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5690,6 +5972,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5732,6 +6017,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5776,6 +6064,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -5820,6 +6111,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6031,6 +6325,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Search last year’s records with all fields (admin portal)",
@@ -6289,6 +6586,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6359,6 +6659,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Get admissions dashboard statistics",
@@ -6460,6 +6763,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6502,6 +6808,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6556,6 +6865,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6610,6 +6922,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6664,6 +6979,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6699,6 +7017,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -6960,6 +7281,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "The student a GR (current or old) belongs to, with every old GR",
@@ -7007,6 +7331,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Look up to 2,000 GRs at once (old GRs resolved), with each student’s active admissions",
@@ -7059,6 +7386,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "What a merge would do. Writes nothing",
@@ -7108,6 +7438,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Merge records into the survivor, in one transaction. Needs the previewHash",
@@ -7169,6 +7502,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Run the reviewed spreadsheet: merges, links and backfills keyed by GR",
@@ -7230,6 +7566,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Create a student for every 2025 record that has none",
@@ -7279,6 +7618,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -7327,6 +7669,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "An admission (and the student if needed) for someone who attended on paper",
@@ -7455,6 +7800,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -7503,6 +7851,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Undo every change of a materialize run that can still be undone",
@@ -7551,6 +7902,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -7608,6 +7962,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Undo a merge, link, backfill or materialize (only the latest change for its students)",
@@ -7666,6 +8023,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -7723,6 +8083,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Link a student to its 2025 record; the GR rule decides which GR stays primary",
@@ -7772,6 +8135,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Active records that may be the same person (shared phone or B-form, same name and father or birth)",
@@ -7919,6 +8285,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Families, with each member’s admission in the session",
@@ -7988,6 +8357,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Find households by phone, GR, or father’s or child’s name",
@@ -8040,6 +8412,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Children session by session: identity, phones, area, and every admission with school and result",
@@ -8091,6 +8466,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Family report for a session",
@@ -8214,6 +8592,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Review queue: unconfirmed possible siblings across all students, strongest first",
@@ -8283,6 +8664,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "A student’s family and possible siblings",
@@ -8334,6 +8718,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Confirm two students are siblings",
@@ -8384,6 +8771,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Confirm many sibling pairs: explicit pairs, or the review queue (STRONG by default)",
@@ -8433,6 +8823,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Mark two students as not siblings, so they are never suggested again",
@@ -8490,6 +8883,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "A family with each member’s admission in the session",
@@ -8557,6 +8953,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Change a child's current membership: the relation, or since when they've been in the household",
@@ -8624,6 +9023,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "End a child's current membership",
@@ -8695,6 +9097,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "The funnel of a session, by branch, group and gender, against the comparison session",
@@ -8766,6 +9171,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Cumulative applications, fees paid and finalizations by day, for both sessions",
@@ -8837,6 +9245,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Students of the comparison session who could come back, and how many have",
@@ -8888,6 +9299,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Totals of every session on record",
@@ -9014,6 +9428,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Search students by GR number, name, father name or phone",
@@ -9060,6 +9477,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Everything about one student in one call",
@@ -9115,6 +9535,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Change contact details and documents (phones, address, photo, identity document)",
@@ -9171,6 +9594,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Change identity details (name, father name, birth date, B-form, GR number)",
@@ -9365,6 +9791,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9408,6 +9837,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9480,6 +9912,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9524,6 +9959,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9569,6 +10007,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9789,6 +10230,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9831,6 +10275,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9875,6 +10322,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9919,6 +10369,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -9964,6 +10417,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10054,6 +10510,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10099,6 +10558,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10237,6 +10699,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10262,6 +10727,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10297,6 +10765,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10381,6 +10852,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10406,6 +10880,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10441,6 +10918,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10516,6 +10996,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10551,6 +11034,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10596,6 +11082,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10621,6 +11110,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10656,6 +11148,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10763,6 +11258,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10826,6 +11324,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10871,6 +11372,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10916,6 +11420,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -10960,6 +11467,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11005,6 +11515,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11050,6 +11563,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11095,6 +11611,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11140,6 +11659,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11184,6 +11706,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11229,6 +11754,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11274,6 +11802,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11394,6 +11925,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11448,6 +11982,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11536,6 +12073,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11580,6 +12120,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -11969,6 +12512,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12070,6 +12616,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12124,6 +12673,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12176,6 +12728,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12218,6 +12773,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12272,6 +12830,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12472,6 +13033,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Numbers that signed in or asked for a code on the website and have no admission in the session",
@@ -12615,6 +13179,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Last session's students not yet admitted in this one, best first",
@@ -12667,9 +13234,65 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Send the reminder template, with a personal sign-in link, to numbers from one of the lists (audience)",
+        "tags": [
+          "Family Reminders"
+        ],
+        "x-permissions": [
+          "families.remind"
+        ]
+      }
+    },
+    "/admin/family-reminders/chat": {
+      "post": {
+        "description": "Free: nothing goes through Meta. The number is checked as for a send (still listed, not opted out, at least 48 hours since its last reminder, at most 3 per session) and the reminder is saved at once. 404 REMINDER_NOT_LISTED. 400 REMINDER_OPTED_OUT, REMINDER_TOO_SOON, REMINDER_LIMIT_REACHED, SITE_URL_NOT_SET.",
+        "operationId": "FamilyRemindersController_chat",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatFamilyReminderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatFamilyReminderResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: families.remind"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "The reminder as text, with a personal sign-in link, for staff to send one number from their own WhatsApp",
         "tags": [
           "Family Reminders"
         ],
@@ -12716,6 +13339,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12814,6 +13440,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12862,6 +13491,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12917,6 +13549,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -12974,6 +13609,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13021,6 +13659,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13068,6 +13709,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13125,6 +13769,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13190,6 +13837,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13626,6 +14276,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13763,6 +14416,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13881,6 +14537,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13945,6 +14604,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -13993,6 +14655,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14041,6 +14706,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14098,6 +14766,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14155,6 +14826,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14202,6 +14876,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14258,6 +14935,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14305,6 +14985,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14352,6 +15035,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14409,6 +15095,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14500,6 +15189,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14556,6 +15248,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14594,6 +15289,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14644,6 +15342,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14692,6 +15393,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14740,6 +15444,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14789,6 +15496,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "summary": "Work out pass or fail and positions for a session",
@@ -14838,6 +15548,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14886,6 +15599,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14950,6 +15666,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -14998,6 +15717,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15046,6 +15768,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15094,6 +15819,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15160,6 +15888,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15218,6 +15949,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15325,6 +16059,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15375,6 +16112,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15422,6 +16162,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15481,6 +16224,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15528,6 +16274,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15575,6 +16324,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15613,6 +16365,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15663,6 +16418,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15772,6 +16530,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15822,6 +16583,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15869,6 +16633,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15928,6 +16695,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -15985,6 +16755,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16167,6 +16940,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16217,6 +16993,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16264,6 +17043,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16315,6 +17097,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16366,6 +17151,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16417,6 +17205,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16467,6 +17258,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16515,6 +17309,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16572,6 +17369,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16629,6 +17429,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16686,6 +17489,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16743,6 +17549,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16800,6 +17609,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -16944,6 +17756,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17005,6 +17820,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17184,6 +18002,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17245,6 +18066,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17283,6 +18107,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17422,6 +18249,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17565,6 +18395,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17708,6 +18541,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17851,6 +18687,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -17994,6 +18833,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18137,6 +18979,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18276,6 +19121,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18338,6 +19186,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18470,6 +19321,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18519,6 +19373,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18567,6 +19424,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18615,6 +19475,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18663,6 +19526,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18720,6 +19586,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -18859,6 +19728,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -19781,6 +20653,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -19829,6 +20704,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20114,6 +20992,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20152,6 +21033,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20244,6 +21128,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20291,6 +21178,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20339,6 +21229,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20375,6 +21268,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20422,6 +21318,9 @@
           },
           {
             "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
           }
         ],
         "tags": [
@@ -20442,7 +21341,7 @@
   "tags": [],
   "servers": [
     {
-      "url": "http://localhost:4000",
+      "url": "http://localhost:4195",
       "description": "Local"
     }
   ],
@@ -20483,6 +21382,12 @@
         "in": "header",
         "name": "x-api-key",
         "description": "Required API key header for all requests"
+      },
+      "x-portal-secret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-portal-secret",
+        "description": "The admin portal server's shared secret, required on admin routes"
       }
     },
     "schemas": {
@@ -20748,7 +21653,7 @@
           "GOVERNMENT",
           "PRIVATE",
           "TRUST",
-          "MADRASSA"
+          "MADRASA"
         ],
         "description": "Who runs it. TRUST is semi-government or run by a trust. Null clears it"
       },
@@ -20812,7 +21717,7 @@
             ]
           },
           "aliases": {
-            "description": "Other spellings (English or Urdu)",
+            "description": "Other spellings (English or Urdu). Admissions with no school whose typed name is one of these, or the name, are linked to the new school.",
             "type": "array",
             "items": {
               "type": "string"
@@ -20961,11 +21866,24 @@
           },
           "data": {
             "$ref": "#/components/schemas/School"
+          },
+          "admissionsLinked": {
+            "type": "number",
+            "description": "Admissions typed with its name or a spelling, now linked to it"
           }
         },
         "required": [
           "message",
-          "data"
+          "data",
+          "admissionsLinked"
+        ]
+      },
+      "SchoolActiveFilter": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "all"
         ]
       },
       "ListSchoolsResponseDto": {
@@ -21179,6 +22097,67 @@
           "checked",
           "linked",
           "unmatched"
+        ]
+      },
+      "BulkUpdateSchoolsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "The schools to change (at most 500). Repeated ids count once.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "nullable": true,
+            "description": "Who runs them. TRUST is semi-government or run by a trust. Null clears it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolType"
+              }
+            ]
+          },
+          "feeBand": {
+            "nullable": true,
+            "description": "Rough monthly fee band. Null clears it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolFeeBand"
+              }
+            ]
+          },
+          "medium": {
+            "nullable": true,
+            "description": "Null clears it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolMedium"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "BulkUpdateSchoolsResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "updated": {
+            "type": "number",
+            "description": "Schools changed"
+          }
+        },
+        "required": [
+          "message",
+          "updated"
         ]
       },
       "DetailSchoolsResponseDto": {
@@ -26166,6 +27145,61 @@
           "group"
         ]
       },
+      "ReceiptArea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "CounterBand": {
+        "type": "string",
+        "enum": [
+          "GREEN",
+          "AMBER",
+          "RED",
+          "NO_RECORD",
+          "NEW"
+        ]
+      },
+      "SlipSeal": {
+        "type": "object",
+        "properties": {
+          "years": {
+            "type": "number",
+            "minimum": 0,
+            "example": 2,
+            "description": "Earlier years; 0 for a new student"
+          },
+          "band": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterBand"
+              }
+            ]
+          },
+          "highAttendance": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "years",
+          "band",
+          "highAttendance"
+        ]
+      },
       "PublicAdmissionReceipt": {
         "type": "object",
         "properties": {
@@ -26195,11 +27229,29 @@
           "classLevel": {
             "$ref": "#/components/schemas/ReceiptClassLevel"
           },
+          "area": {
+            "description": "This admission's area, for the slip's area group. Can differ from the area in the GR number",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptArea"
+              }
+            ]
+          },
           "transportMode": {
             "description": "How the student gets to class, for the slip. Absent when it was never asked. Never the pickup person.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "seal": {
+            "nullable": true,
+            "description": "Marks for the admission slip, read by staff. Null when there is no slip (rejected or merged)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SlipSeal"
               }
             ]
           }
@@ -26210,7 +27262,9 @@
           "gender",
           "status",
           "branch",
-          "classLevel"
+          "classLevel",
+          "area",
+          "seal"
         ]
       },
       "PublicAdmissionReceiptResponseDto": {
@@ -36006,6 +37060,77 @@
           "data"
         ]
       },
+      "ChatFamilyReminderDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Default: the current session (the newest active one)"
+          },
+          "idleHours": {
+            "type": "number",
+            "default": 24,
+            "description": "Only numbers not seen on the website for at least this many hours"
+          },
+          "sinceDays": {
+            "type": "number",
+            "default": 60,
+            "description": "Only sign-ins and code requests from the last this many days"
+          },
+          "audience": {
+            "default": "WEBSITE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyReminderAudience"
+              }
+            ]
+          },
+          "fromSessionId": {
+            "type": "string",
+            "description": "RETURNING only: the session they studied in. Default: the newest session created before this one"
+          },
+          "phone": {
+            "type": "string",
+            "description": "The number from the list, as its last 10 digits, e.g. 3001234567"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "FamilyReminderChatEntity": {
+        "type": "object",
+        "properties": {
+          "whatsappNumber": {
+            "type": "string",
+            "description": "The number in the form WhatsApp links take, e.g. 923001234567"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message, ending with the family’s personal sign-in link"
+          }
+        },
+        "required": [
+          "whatsappNumber",
+          "text"
+        ]
+      },
+      "ChatFamilyReminderResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FamilyReminderChatEntity"
+          }
+        },
+        "required": [
+          "message",
+          "data"
+        ]
+      },
       "StaffRole": {
         "type": "string",
         "enum": [
@@ -43596,17 +44721,6 @@
           "status"
         ]
       },
-      "CounterBand": {
-        "type": "string",
-        "enum": [
-          "GREEN",
-          "AMBER",
-          "RED",
-          "NO_RECORD",
-          "NEW"
-        ],
-        "description": "GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission"
-      },
       "CounterCardAttendance": {
         "type": "object",
         "properties": {
@@ -44779,6 +45893,16 @@
                 "$ref": "#/components/schemas/AdmissionStatus"
               }
             ]
+          },
+          "seal": {
+            "nullable": true,
+            "description": "Marks for the admission slip, read by staff. Null when there is no slip (FAILED, rejected or merged)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SlipSeal"
+              }
+            ]
           }
         },
         "required": [
@@ -44789,7 +45913,8 @@
           "gender",
           "classLevel",
           "branchId",
-          "status"
+          "status",
+          "seal"
         ]
       },
       "CreateFamilyAdmissionsResponseDto": {
@@ -44808,6 +45933,25 @@
         ]
       },
       "FamilyAdmissionBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "FamilyAdmissionArea": {
         "type": "object",
         "properties": {
           "id": {
@@ -44852,6 +45996,14 @@
           "branch": {
             "$ref": "#/components/schemas/FamilyAdmissionBranch"
           },
+          "area": {
+            "description": "This admission's area, for the slip's area group. Can differ from the area in the GR number",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyAdmissionArea"
+              }
+            ]
+          },
           "status": {
             "allOf": [
               {
@@ -44869,6 +46021,16 @@
                 "$ref": "#/components/schemas/TransportMode"
               }
             ]
+          },
+          "seal": {
+            "nullable": true,
+            "description": "Marks for the admission slip, read by staff. Null when there is no slip (rejected or merged)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SlipSeal"
+              }
+            ]
           }
         },
         "required": [
@@ -44878,9 +46040,11 @@
           "gender",
           "classLevel",
           "branch",
+          "area",
           "status",
           "isFeePaid",
-          "transportMode"
+          "transportMode",
+          "seal"
         ]
       },
       "ListFamilyAdmissionsResponseDto": {

@@ -102,7 +102,7 @@ export const SchoolType = {
   GOVERNMENT: 'GOVERNMENT',
   PRIVATE: 'PRIVATE',
   TRUST: 'TRUST',
-  MADRASSA: 'MADRASSA',
+  MADRASA: 'MADRASA',
 } as const;
 
 /**
@@ -136,7 +136,7 @@ export interface CreateSchoolDto {
   feeBand?: SchoolFeeBand | null;
   /** Null clears it */
   medium?: SchoolMedium | null;
-  /** Other spellings (English or Urdu) */
+  /** Other spellings (English or Urdu). Admissions with no school whose typed name is one of these, or the name, are linked to the new school. */
   aliases?: string[];
   /** Areas its students live in */
   areaIds?: string[];
@@ -186,7 +186,17 @@ export interface CreateSchoolResponseDto {
   /** Message of the action */
   message: string;
   data: School;
+  /** Admissions typed with its name or a spelling, now linked to it */
+  admissionsLinked: number;
 }
+
+export type SchoolActiveFilter = (typeof SchoolActiveFilter)[keyof typeof SchoolActiveFilter];
+
+export const SchoolActiveFilter = {
+  true: 'true',
+  false: 'false',
+  all: 'all',
+} as const;
 
 export interface ListSchoolsResponseDto {
   /** Total number of records */
@@ -254,6 +264,28 @@ export interface LinkSchoolAdmissionsResponseDto {
   linked: number;
   /** Of those, the ones that still match no school */
   unmatched: number;
+}
+
+export interface BulkUpdateSchoolsDto {
+  /**
+   * The schools to change (at most 500). Repeated ids count once.
+   * @minItems 1
+   * @maxItems 500
+   */
+  ids: string[];
+  /** Who runs them. TRUST is semi-government or run by a trust. Null clears it */
+  type?: SchoolType | null;
+  /** Rough monthly fee band. Null clears it */
+  feeBand?: SchoolFeeBand | null;
+  /** Null clears it */
+  medium?: SchoolMedium | null;
+}
+
+export interface BulkUpdateSchoolsResponseDto {
+  /** Message of the action */
+  message: string;
+  /** Schools changed */
+  updated: number;
 }
 
 export interface DetailSchoolsResponseDto {
@@ -2152,6 +2184,32 @@ export interface ReceiptClassLevel {
   group: ClassLevelGroup;
 }
 
+export interface ReceiptArea {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export type CounterBand = (typeof CounterBand)[keyof typeof CounterBand];
+
+export const CounterBand = {
+  GREEN: 'GREEN',
+  AMBER: 'AMBER',
+  RED: 'RED',
+  NO_RECORD: 'NO_RECORD',
+  NEW: 'NEW',
+} as const;
+
+export interface SlipSeal {
+  /**
+   * Earlier years; 0 for a new student
+   * @minimum 0
+   */
+  years: number;
+  band: CounterBand;
+  highAttendance: boolean;
+}
+
 export interface PublicAdmissionReceipt {
   id: string;
   grNumber: string;
@@ -2159,8 +2217,15 @@ export interface PublicAdmissionReceipt {
   status: AdmissionStatus;
   branch: ReceiptBranch;
   classLevel: ReceiptClassLevel;
+  /** This admission's area, for the slip's area group. Can differ from the area in the GR number */
+  area: ReceiptArea;
   /** How the student gets to class, for the slip. Absent when it was never asked. Never the pickup person. */
   transportMode?: TransportMode;
+  /**
+   * Marks for the admission slip, read by staff. Null when there is no slip (rejected or merged)
+   * @nullable
+   */
+  seal: SlipSeal | null;
 }
 
 export interface PublicAdmissionReceiptResponseDto {
@@ -5774,6 +5839,33 @@ export interface SendFamilyRemindersResponseDto {
   data: FamilyReminderSendResult;
 }
 
+export interface ChatFamilyReminderDto {
+  /** Default: the current session (the newest active one) */
+  sessionId?: string;
+  /** Only numbers not seen on the website for at least this many hours */
+  idleHours?: number;
+  /** Only sign-ins and code requests from the last this many days */
+  sinceDays?: number;
+  audience?: FamilyReminderAudience;
+  /** RETURNING only: the session they studied in. Default: the newest session created before this one */
+  fromSessionId?: string;
+  /** The number from the list, as its last 10 digits, e.g. 3001234567 */
+  phone: string;
+}
+
+export interface FamilyReminderChatEntity {
+  /** The number in the form WhatsApp links take, e.g. 923001234567 */
+  whatsappNumber: string;
+  /** The message, ending with the family’s personal sign-in link */
+  text: string;
+}
+
+export interface ChatFamilyReminderResponseDto {
+  /** Message of the action */
+  message: string;
+  data: FamilyReminderChatEntity;
+}
+
 export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole];
 
 export const StaffRole = {
@@ -8781,19 +8873,6 @@ export interface CounterCardDocument {
   status: AdmissionStatus;
 }
 
-/**
- * GREEN, AMBER or RED from the final result, total and attendance (thresholds: COUNTER_BAND_THRESHOLDS); NO_RECORD when the earlier admission has no result or attendance; NEW when there is no earlier admission
- */
-export type CounterBand = (typeof CounterBand)[keyof typeof CounterBand];
-
-export const CounterBand = {
-  GREEN: 'GREEN',
-  AMBER: 'AMBER',
-  RED: 'RED',
-  NO_RECORD: 'NO_RECORD',
-  NEW: 'NEW',
-} as const;
-
 export interface CounterCardAttendance {
   present: number;
   /**
@@ -9262,6 +9341,11 @@ export interface FamilyAdmissionResult {
   /** @nullable */
   branchId: string | null;
   status: AdmissionStatus | null;
+  /**
+   * Marks for the admission slip, read by staff. Null when there is no slip (FAILED, rejected or merged)
+   * @nullable
+   */
+  seal: SlipSeal | null;
 }
 
 export interface CreateFamilyAdmissionsResponseDto {
@@ -9275,6 +9359,12 @@ export interface FamilyAdmissionBranch {
   name: string;
 }
 
+export interface FamilyAdmissionArea {
+  id: string;
+  code: string;
+  name: string;
+}
+
 export interface FamilyAdmission {
   admissionId: string;
   grNumber: string;
@@ -9283,9 +9373,16 @@ export interface FamilyAdmission {
   gender: Gender;
   classLevel: FamilyClassRef;
   branch: FamilyAdmissionBranch;
+  /** This admission's area, for the slip's area group. Can differ from the area in the GR number */
+  area: FamilyAdmissionArea;
   status: AdmissionStatus;
   isFeePaid: boolean;
   transportMode: TransportMode | null;
+  /**
+   * Marks for the admission slip, read by staff. Null when there is no slip (rejected or merged)
+   * @nullable
+   */
+  seal: SlipSeal | null;
 }
 
 export interface ListFamilyAdmissionsResponseDto {
@@ -9514,7 +9611,9 @@ export type SchoolControllerFindAllParams = {
   attributesMissing?: boolean;
   /** Only schools linked to this area */
   areaId?: string;
-  /** Sort by */
+  /** Admins only: `true` active schools, `false` deactivated ones only, `all` both. Without it, active schools (or both with `includeInActive=true`). Everyone else always gets active schools. */
+  active?: SchoolActiveFilter;
+  /** Sort by. `admissionCount` (admins only; others get name order) sorts most-used first unless `sortOrder=asc` is given, then by name. */
   sortBy?: SchoolControllerFindAllSortBy;
 };
 
@@ -9533,6 +9632,7 @@ export const SchoolControllerFindAllSortBy = {
   name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  admissionCount: 'admissionCount',
 } as const;
 
 export type SchoolControllerUnmatchedNamesParams = {

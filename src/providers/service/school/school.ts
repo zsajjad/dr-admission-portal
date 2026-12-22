@@ -24,6 +24,8 @@ import type {
   ActionResponseDto,
   AddSchoolAliasesDto,
   AddSchoolAliasesResponseDto,
+  BulkUpdateSchoolsDto,
+  BulkUpdateSchoolsResponseDto,
   CreateSchoolDto,
   CreateSchoolResponseDto,
   DetailSchoolsResponseDto,
@@ -59,6 +61,9 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+/**
+ * @summary Create a school; admissions typed with its name or a spelling are linked to it
+ */
 export const schoolControllerCreate = (createSchoolDto: CreateSchoolDto, signal?: AbortSignal) => {
   return service<CreateSchoolResponseDto>({
     url: `/school`,
@@ -108,6 +113,7 @@ export type SchoolControllerCreateMutationBody = CreateSchoolDto;
 export type SchoolControllerCreateMutationError = void;
 export type SchoolControllerCreateMutationVariables = { data: CreateSchoolDto };
 
+/** @summary Create a school; admissions typed with its name or a spelling are linked to it */
 export const useSchoolControllerCreate = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -464,6 +470,79 @@ export const useSchoolControllerLinkAdmissions = <TError = void, TContext = unkn
   TContext
 > => {
   return useMutation(getSchoolControllerLinkAdmissionsMutationOptions(options), queryClient);
+};
+/**
+ * @summary Set the same type, fee band or medium on up to 500 schools (a field left out is kept; null clears it)
+ */
+export const schoolControllerBulkUpdate = (bulkUpdateSchoolsDto: BulkUpdateSchoolsDto, signal?: AbortSignal) => {
+  return service<BulkUpdateSchoolsResponseDto>({
+    url: `/school/bulk`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: bulkUpdateSchoolsDto,
+    signal,
+  });
+};
+
+export const getSchoolControllerBulkUpdateMutationKey = () => ['schoolControllerBulkUpdate'] as const;
+
+export const getSchoolControllerBulkUpdateMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schoolControllerBulkUpdate>>,
+    TError,
+    SchoolControllerBulkUpdateMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schoolControllerBulkUpdate>>,
+  TError,
+  SchoolControllerBulkUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchoolControllerBulkUpdateMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schoolControllerBulkUpdate>>,
+    SchoolControllerBulkUpdateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return schoolControllerBulkUpdate(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SchoolControllerBulkUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schoolControllerBulkUpdate>>
+>;
+export type SchoolControllerBulkUpdateMutationBody = BulkUpdateSchoolsDto;
+export type SchoolControllerBulkUpdateMutationError = void;
+export type SchoolControllerBulkUpdateMutationVariables = { data: BulkUpdateSchoolsDto };
+
+/** @summary Set the same type, fee band or medium on up to 500 schools (a field left out is kept; null clears it) */
+export const useSchoolControllerBulkUpdate = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schoolControllerBulkUpdate>>,
+      TError,
+      SchoolControllerBulkUpdateMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schoolControllerBulkUpdate>>,
+  TError,
+  SchoolControllerBulkUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchoolControllerBulkUpdateMutationOptions(options), queryClient);
 };
 export const schoolControllerFindOne = (id: string, params?: SchoolControllerFindOneParams, signal?: AbortSignal) => {
   return service<DetailSchoolsResponseDto>({ url: `/school/${id}`, method: 'GET', params, signal });
