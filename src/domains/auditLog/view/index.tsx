@@ -49,7 +49,7 @@ import { EntryDialog } from '../dialogs/EntryDialog';
 import messages from '../messages';
 
 interface AuditFilters {
-  actor?: string; // "ADMIN:<id>" or "STAFF:<id>"
+  actor?: string; // "ADMIN:<id>", "STAFF:<id>" or "AGENT:<name>"
   entityType?: string;
   entityId?: string;
   action?: string;
@@ -84,6 +84,7 @@ export function AuditLogView() {
     action: filters.action || undefined,
     adminUserId: actorType === AuditActorType.ADMIN ? actorId : undefined,
     staffUserId: actorType === AuditActorType.STAFF ? actorId : undefined,
+    agentName: actorType === AuditActorType.AGENT ? actorId : undefined,
     from: dayStart(filters.from),
     to: dayEnd(filters.to),
   });

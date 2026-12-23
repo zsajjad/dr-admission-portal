@@ -6,13 +6,14 @@ import { FormattedMessage } from '@/theme/FormattedMessage';
 
 import messages from '../messages';
 
-const actorColor: Record<AuditActorType, 'primary' | 'secondary' | 'default'> = {
+const actorColor: Record<AuditActorType, 'primary' | 'secondary' | 'info' | 'default'> = {
   ADMIN: 'primary',
   STAFF: 'secondary',
   SYSTEM: 'default',
+  AGENT: 'info',
 };
 
-/** The admin, staff user (with their card ID) or system that made an entry. */
+/** The admin, staff user (with their card ID), agent (by its name) or system that made an entry. */
 export function ActorLabel({ entry }: { entry: AuditLogEntry }) {
   return (
     <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>

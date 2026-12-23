@@ -6,8 +6,8 @@ const require = createRequire(import.meta.url);
 const configs = require('./api.config.json');
 
 const disabledTags = ['/health', '/metrics'];
-// Routes for the public website and the staff app; the admin portal never calls them.
-const excludedPrefixes = ['/public/', '/staff/', '/staff-auth/'];
+// Routes for the public website, the staff app and the office admission agent; the admin portal never calls them.
+const excludedPrefixes = ['/public/', '/staff/', '/staff-auth/', '/office/'];
 const includeTags: string[] = [];
 const requiredTags: string[] = [];
 

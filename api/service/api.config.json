@@ -1015,7 +1015,7 @@
     },
     "/public/assets/identity-proof": {
       "post": {
-        "description": "JPEG or PNG, up to 2 MB. Stored privately: only admins can view it.",
+        "description": "JPEG or PNG, up to 3 MB. Stored privately: only admins can view it.",
         "operationId": "PublicAssetsController_uploadIdentityProof",
         "parameters": [],
         "requestBody": {
@@ -3257,6 +3257,16 @@
             "required": false,
             "in": "query",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentName",
+            "required": false,
+            "in": "query",
+            "description": "Entries of one agent",
+            "schema": {
+              "example": "office-admission-agent",
               "type": "string"
             }
           },
@@ -22402,7 +22412,7 @@
             "description": "`code`: ROLE_REQUIRED, or NO_BRANCH when no branch is assigned\n\n`code`: ROLE_REQUIRED (needs FEE_DESK)"
           },
           "413": {
-            "description": "Larger than 2 MB"
+            "description": "Larger than 3 MB"
           },
           "415": {
             "description": "`code`: FILE_TYPE (not JPEG, PNG or WebP by its content)"
@@ -23060,6 +23070,50 @@
           "Public Family"
         ]
       }
+    },
+    "/office/admissions/returning": {
+      "post": {
+        "description": "Finds the student by GR (current or old), checks the birth date against the record and registers them as the website would: identity and class come from the record. Each admission is audited as `office.admission.create` by the actor AGENT `office-admission-agent`, with `requestedBy` and `requestRef`, so the admissions the agent filled in can be listed (GET /audit-log?agentName=office-admission-agent). A student already registered this session comes back as EXISTING and nothing is saved, so a repeated request is safe. Error codes: INVALID_GR (400), DOB_MISMATCH (400), STUDENT_NOT_FOUND (404), AMBIGUOUS_GR (409), RECORD_INCOMPLETE (422). Without a code: 400 for a closed area, a branch and area that do not belong together or a transport choice the class does not allow; 403 when admissions are closed.",
+        "operationId": "OfficeAdmissionsController_createReturning",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOfficeAdmissionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateOfficeAdmissionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "x-office-secret": []
+          }
+        ],
+        "summary": "Admit an existing student on a family\u2019s request",
+        "tags": [
+          "Office Admissions"
+        ]
+      }
     }
   },
   "info": {
@@ -23112,6 +23166,12 @@
         "in": "header",
         "name": "x-portal-secret",
         "description": "The admin portal server's shared secret, required on admin routes"
+      },
+      "x-office-secret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-office-secret",
+        "description": "The office admission agent's shared secret, required on /office routes"
       }
     },
     "schemas": {
@@ -24744,7 +24804,8 @@
         "enum": [
           "ADMIN",
           "STAFF",
-          "SYSTEM"
+          "SYSTEM",
+          "AGENT"
         ]
       },
       "AuditLogEntry": {
@@ -24773,9 +24834,14 @@
           "staffDeviceId": {
             "type": "string"
           },
+          "agentName": {
+            "type": "string",
+            "example": "office-admission-agent",
+            "description": "Which agent made the entry, when actorType is AGENT"
+          },
           "actorName": {
             "type": "string",
-            "description": "Name of the admin or staff user (not part of the hash)"
+            "description": "Name of the admin or staff user (not part of the hash), or the agent's name"
           },
           "actorStaffId": {
             "type": "string",
@@ -24861,7 +24927,7 @@
           },
           "id": {
             "type": "string",
-            "description": "Admin user ID or staff user ID"
+            "description": "Admin user ID, staff user ID or agent name"
           },
           "name": {
             "type": "string"
@@ -24901,7 +24967,7 @@
             }
           },
           "actors": {
-            "description": "Admins and staff users who have entries",
+            "description": "Admins, staff users and agents who have entries",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditLogActorFacet"
@@ -49675,7 +49741,7 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "description": "JPEG, PNG or WebP, at most 2 MB"
+            "description": "JPEG, PNG or WebP, at most 3 MB"
           }
         },
         "required": [
@@ -50735,6 +50801,131 @@
         },
         "required": [
           "phoneLast2",
+          "data"
+        ]
+      },
+      "CreateOfficeAdmissionDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "sessionId"
+          },
+          "branchId": {
+            "type": "string",
+            "description": "branchId"
+          },
+          "areaId": {
+            "type": "string",
+            "description": "areaId"
+          },
+          "alternatePhone": {
+            "type": "string",
+            "description": "alternatePhone"
+          },
+          "address": {
+            "type": "string",
+            "description": "address"
+          },
+          "schoolId": {
+            "type": "string",
+            "description": "A school picked from the list (GET /public/schools). Its name is stored as schoolName. Leave empty when the family typed a school that is not listed."
+          },
+          "schoolName": {
+            "type": "string",
+            "description": "schoolName: what the family typed, or the picked school's name"
+          },
+          "schoolClass": {
+            "type": "string",
+            "description": "schoolClass"
+          },
+          "pickupPersonName": {
+            "type": "string",
+            "description": "Who collects the student. Accepted only with transportMode PARENT_PICKUP.",
+            "maxLength": 100
+          },
+          "isMarried": {
+            "type": "boolean",
+            "description": "isMarried",
+            "default": false
+          },
+          "isWorking": {
+            "type": "boolean",
+            "description": "isWorking",
+            "default": false
+          },
+          "grNumber": {
+            "type": "string",
+            "description": "The student's GR number, current or old, e.g. 9221-1-12-002345"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "description": "The student's birth date as the family gave it (YYYY-MM-DD). It must match the record, or nothing is saved (DOB_MISMATCH)."
+          },
+          "transportMode": {
+            "description": "How the student gets to class, as the family said. VAN is refused for Tiflan and where the area has no van for the student\u2019s gender; SELF is refused for Tiflan; PARENT_PICKUP is refused for Nasiran.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMode"
+              }
+            ]
+          },
+          "requestedBy": {
+            "type": "string",
+            "description": "Who passed the request on: the agent or desk that took it from the family, e.g. \"Admission Queries\". Kept in the audit entry. Never student or family details.",
+            "maxLength": 80
+          },
+          "requestRef": {
+            "type": "string",
+            "description": "A reference to the request itself (a ticket or conversation ID), so the admission can be traced back to it. Kept in the audit entry. Never student or family details.",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "sessionId",
+          "branchId",
+          "areaId",
+          "grNumber",
+          "dateOfBirth",
+          "transportMode",
+          "requestedBy"
+        ]
+      },
+      "OfficeAdmissionOutcome": {
+        "type": "string",
+        "enum": [
+          "CREATED",
+          "EXISTING"
+        ],
+        "description": "CREATED, or EXISTING when the student was already registered this session (nothing saved)"
+      },
+      "CreateOfficeAdmissionResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "outcome": {
+            "description": "CREATED, or EXISTING when the student was already registered this session (nothing saved)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficeAdmissionOutcome"
+              }
+            ]
+          },
+          "data": {
+            "description": "GR, class, branch, area and status: what to tell the family",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicAdmissionReceipt"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "outcome",
           "data"
         ]
       }

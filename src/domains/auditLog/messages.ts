@@ -27,6 +27,7 @@ export default defineMessages({
   actorADMIN: { id: `${scope}.actorADMIN`, defaultMessage: 'Admin' },
   actorSTAFF: { id: `${scope}.actorSTAFF`, defaultMessage: 'Staff app' },
   actorSYSTEM: { id: `${scope}.actorSYSTEM`, defaultMessage: 'System' },
+  actorAGENT: { id: `${scope}.actorAGENT`, defaultMessage: 'Agent' },
   staffCard: { id: `${scope}.staffCard`, defaultMessage: 'Staff ID {id}' },
   unknownActor: { id: `${scope}.unknownActor`, defaultMessage: 'Unknown' },
 
