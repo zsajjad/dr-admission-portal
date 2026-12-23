@@ -23069,12 +23069,6 @@
     "contact": {}
   },
   "tags": [],
-  "servers": [
-    {
-      "url": "http://localhost:4100",
-      "description": "Local"
-    }
-  ],
   "components": {
     "securitySchemes": {
       "user-jwt": {
