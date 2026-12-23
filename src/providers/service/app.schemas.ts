@@ -619,6 +619,7 @@ export const AuditActorType = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
   SYSTEM: 'SYSTEM',
+  AGENT: 'AGENT',
 } as const;
 
 /**
@@ -639,7 +640,9 @@ export interface AuditLogEntry {
   adminUserId?: string;
   staffUserId?: string;
   staffDeviceId?: string;
-  /** Name of the admin or staff user (not part of the hash) */
+  /** Which agent made the entry, when actorType is AGENT */
+  agentName?: string;
+  /** Name of the admin or staff user (not part of the hash), or the agent's name */
   actorName?: string;
   /** The staff user's card ID (not part of the hash) */
   actorStaffId?: string;
@@ -665,7 +668,7 @@ export interface ListAuditLogsResponseDto {
 
 export interface AuditLogActorFacet {
   actorType: AuditActorType;
-  /** Admin user ID or staff user ID */
+  /** Admin user ID, staff user ID or agent name */
   id: string;
   name: string;
   /** Staff users' card ID */
@@ -675,7 +678,7 @@ export interface AuditLogActorFacet {
 export interface AuditLogFacets {
   actions: string[];
   entityTypes: string[];
-  /** Admins and staff users who have entries */
+  /** Admins, staff users and agents who have entries */
   actors: AuditLogActorFacet[];
 }
 
@@ -10046,7 +10049,7 @@ export interface FeeDeskAdmissionDetail {
 
 export interface FeeDeskUploadDocumentBodyDto {
   kind: FeeDeskDocumentKind;
-  /** JPEG, PNG or WebP, at most 2 MB */
+  /** JPEG, PNG or WebP, at most 3 MB */
   file: Blob;
 }
 
@@ -10465,6 +10468,69 @@ export interface ListFamilyAdmissionsResponseDto {
   data: FamilyAdmission[];
 }
 
+export interface CreateOfficeAdmissionDto {
+  /** sessionId */
+  sessionId: string;
+  /** branchId */
+  branchId: string;
+  /** areaId */
+  areaId: string;
+  /** alternatePhone */
+  alternatePhone?: string;
+  /** address */
+  address?: string;
+  /** A school picked from the list (GET /public/schools). Its name is stored as schoolName. Leave empty when the family typed a school that is not listed. */
+  schoolId?: string;
+  /** schoolName: what the family typed, or the picked school's name */
+  schoolName?: string;
+  /** schoolClass */
+  schoolClass?: string;
+  /**
+   * Who collects the student. Accepted only with transportMode PARENT_PICKUP.
+   * @maxLength 100
+   */
+  pickupPersonName?: string;
+  /** isMarried */
+  isMarried?: boolean;
+  /** isWorking */
+  isWorking?: boolean;
+  /** The student's GR number, current or old, e.g. 9221-1-12-002345 */
+  grNumber: string;
+  /** The student's birth date as the family gave it (YYYY-MM-DD). It must match the record, or nothing is saved (DOB_MISMATCH). */
+  dateOfBirth: string;
+  /** How the student gets to class, as the family said. VAN is refused for Tiflan and where the area has no van for the student’s gender; SELF is refused for Tiflan; PARENT_PICKUP is refused for Nasiran. */
+  transportMode: TransportMode;
+  /**
+   * Who passed the request on: the agent or desk that took it from the family, e.g. "Admission Queries". Kept in the audit entry. Never student or family details.
+   * @maxLength 80
+   */
+  requestedBy: string;
+  /**
+   * A reference to the request itself (a ticket or conversation ID), so the admission can be traced back to it. Kept in the audit entry. Never student or family details.
+   * @maxLength 120
+   */
+  requestRef?: string;
+}
+
+/**
+ * CREATED, or EXISTING when the student was already registered this session (nothing saved)
+ */
+export type OfficeAdmissionOutcome = (typeof OfficeAdmissionOutcome)[keyof typeof OfficeAdmissionOutcome];
+
+export const OfficeAdmissionOutcome = {
+  CREATED: 'CREATED',
+  EXISTING: 'EXISTING',
+} as const;
+
+export interface CreateOfficeAdmissionResponseDto {
+  /** Message of the action */
+  message: string;
+  /** CREATED, or EXISTING when the student was already registered this session (nothing saved) */
+  outcome: OfficeAdmissionOutcome;
+  /** GR, class, branch, area and status: what to tell the family */
+  data: PublicAdmissionReceipt;
+}
+
 export type AssetsControllerUploadPublicParams = {
   type: AssetsControllerUploadPublicType;
   /** Category of the asset */
@@ -10598,6 +10664,8 @@ export type AuditLogControllerFindAllParams = {
   actorType?: AuditActorType;
   adminUserId?: string;
   staffUserId?: string;
+  /** Entries of one agent */
+  agentName?: string;
   from?: string;
   to?: string;
 };

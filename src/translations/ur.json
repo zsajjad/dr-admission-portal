@@ -642,6 +642,7 @@
   "app.domains.auditLog.actorADMIN": "ایڈمن",
   "app.domains.auditLog.actorSTAFF": "اسٹاف ایپ",
   "app.domains.auditLog.actorSYSTEM": "سسٹم",
+  "app.domains.auditLog.actorAGENT": "ایجنٹ",
   "app.domains.auditLog.staffCard": "اسٹاف آئی ڈی {id}",
   "app.domains.auditLog.unknownActor": "نامعلوم",
   "app.domains.auditLog.colSeq": "#",
