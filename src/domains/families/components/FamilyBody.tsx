@@ -6,6 +6,8 @@ import { useIntl } from 'react-intl';
 
 import { Box, Chip, Skeleton, Stack, Typography, useTheme } from '@mui/material';
 
+import { SignInLinkButton } from '@/domains/reminders/components/SignInLinkButton';
+import { useRemindersAccess } from '@/domains/reminders/permissions';
 import { cardStyle } from '@/domains/schools/components/common';
 import { formatDate } from '@/domains/students/utils';
 
@@ -71,6 +73,7 @@ export function FamilyBody({
   const intl = useIntl();
   const theme = useTheme();
   const access = useFamiliesAccess();
+  const { canSend: canLink } = useRemindersAccess();
 
   const shown = entries.map((e) => childSessions.byId.get(e.id)).filter((c): c is NonNullable<typeof c> => !!c);
   const header = householdHeader(
@@ -139,7 +142,14 @@ export function FamilyBody({
             ? [{ key: 'since', label: intl.formatMessage(messages.fieldSince), value: formatDate(createdAt) }]
             : []),
         ]}
-        actions={actions}
+        actions={
+          canLink || actions ? (
+            <>
+              {actions}
+              {canLink && <SignInLinkButton phones={header.phones} variant="outlined" />}
+            </>
+          ) : undefined
+        }
       />
       {banner}
 

@@ -61,6 +61,7 @@ import { useListingFilters } from '@/hooks/useListingFilters';
 
 import { extractNetworkError } from '@/utils/extractNetworkError';
 
+import { SignInLinkButton } from '../components/SignInLinkButton';
 import messages from '../messages';
 import { REMINDERS_READ, useRemindersAccess } from '../permissions';
 
@@ -131,9 +132,13 @@ export function Reminders() {
     <Stack>
       <PageHeading heading={messages.title} />
       <RequirePermission anyOf={REMINDERS_READ}>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 820 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1, maxWidth: 820 }}>
           {intl.formatMessage(messages.intro)}
         </Typography>
+        {/* A parent who messaged us and isn't on either list (only new children, say) still gets a free link. */}
+        <Box sx={{ mb: 2 }}>
+          <SignInLinkButton label={intl.formatMessage(messages.linkOther)} variant="outlined" />
+        </Box>
         <Box sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
           <Tabs
             value={tab}

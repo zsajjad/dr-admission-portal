@@ -114,4 +114,41 @@ export default defineMessages({
     defaultMessage: 'Chat opened for {phone}. Press send in WhatsApp.',
   },
   chatAgain: { id: `${scope}.chatAgain`, defaultMessage: 'Open it again' },
+  // A sign-in link to paste into a chat the parent started
+  link: { id: `${scope}.link`, defaultMessage: 'Sign-in link' },
+  linkOther: { id: `${scope}.linkOther`, defaultMessage: 'Sign-in link for another number' },
+  linkTitle: { id: `${scope}.linkTitle`, defaultMessage: 'Family sign-in link' },
+  linkHelp: {
+    id: `${scope}.linkHelp`,
+    defaultMessage:
+      'For a parent who messaged us on WhatsApp: paste this link into their chat. It opens the website signed in as their number, with no code, so the reply is free. It is not counted as a reminder.',
+  },
+  linkWhich: { id: `${scope}.linkWhich`, defaultMessage: 'Which number is the chat with?' },
+  linkPhone: { id: `${scope}.linkPhone`, defaultMessage: 'Mobile number of the chat' },
+  linkPhoneHelp: {
+    id: `${scope}.linkPhoneHelp`,
+    defaultMessage: 'The number the parent messaged from, for example 0300 1234567.',
+  },
+  linkPhoneBad: {
+    id: `${scope}.linkPhoneBad`,
+    defaultMessage: 'Enter a Pakistani mobile number, like 0300 1234567.',
+  },
+  linkMake: { id: `${scope}.linkMake`, defaultMessage: 'Make link' },
+  linkMaking: { id: `${scope}.linkMaking`, defaultMessage: 'Making the link…' },
+  linkRetry: { id: `${scope}.linkRetry`, defaultMessage: 'Try again' },
+  linkFailed: { id: `${scope}.linkFailed`, defaultMessage: 'The link could not be made.' },
+  linkFor: { id: `${scope}.linkFor`, defaultMessage: 'Link for {phone}' },
+  linkOnlyFor: {
+    id: `${scope}.linkOnlyFor`,
+    defaultMessage:
+      'Send it only in the chat with {phone}: whoever opens it is signed in as that family. It works until {date}.',
+  },
+  linkCopyByHand: {
+    id: `${scope}.linkCopyByHand`,
+    defaultMessage:
+      'This browser did not allow copying. Select the link above and copy it by hand. Send it only in the chat with {phone}.',
+  },
+  linkCopy: { id: `${scope}.linkCopy`, defaultMessage: 'Copy link' },
+  linkCopied: { id: `${scope}.linkCopied`, defaultMessage: 'Link copied. Paste it into the family’s chat.' },
+  linkClose: { id: `${scope}.linkClose`, defaultMessage: 'Close' },
 });
