@@ -13662,6 +13662,59 @@
         ]
       }
     },
+    "/admin/family-reminders/sign-in-link": {
+      "post": {
+        "description": "For any Pakistani mobile, on a list or not, with students on record or not. Whoever opens the link is signed in as that number with no code, so it goes only to that number. Not a reminder: nothing is saved against the spacing or the cap. 400 INVALID_PHONE, SITE_URL_NOT_SET. 404 NO_SESSION.",
+        "operationId": "FamilyRemindersController_signInLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilySignInLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilySignInLinkResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Allowed roles: SUPER_ADMIN, ADMIN\n\nNeeds permission: families.remind"
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "x-channel": []
+          },
+          {
+            "admin-jwt": []
+          },
+          {
+            "x-portal-secret": []
+          }
+        ],
+        "summary": "A personal sign-in link for one number, for staff to paste into a chat the parent started",
+        "tags": [
+          "Family Reminders"
+        ],
+        "x-permissions": [
+          "families.remind"
+        ]
+      }
+    },
     "/staff-user": {
       "post": {
         "operationId": "StaffUserController_create",
@@ -39240,6 +39293,57 @@
           },
           "data": {
             "$ref": "#/components/schemas/FamilyReminderChatEntity"
+          }
+        },
+        "required": [
+          "message",
+          "data"
+        ]
+      },
+      "FamilySignInLinkDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "A Pakistani mobile in any usual form: 0300-1234567, 3001234567, +92 300 1234567"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "FamilySignInLinkEntity": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "The number the link signs in, as its last 10 digits, e.g. 3001234567"
+          },
+          "link": {
+            "type": "string",
+            "description": "The link. Whoever opens it is signed in as that number, with no code"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the link stops working"
+          }
+        },
+        "required": [
+          "phone",
+          "link",
+          "expiresAt"
+        ]
+      },
+      "FamilySignInLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message of the action"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FamilySignInLinkEntity"
           }
         },
         "required": [

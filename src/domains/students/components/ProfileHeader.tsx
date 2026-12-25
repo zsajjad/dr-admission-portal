@@ -30,6 +30,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import { SignInLinkButton } from '@/domains/reminders/components/SignInLinkButton';
 import { OldGrs } from '@/domains/studentMerge/components/OldGrs';
 import mergeMessages from '@/domains/studentMerge/messages';
 
@@ -160,6 +161,7 @@ export function ProfileHeader({ profile, current }: ProfileHeaderProps) {
                 {[student.phone, student.alternatePhone].filter(Boolean).join(' · ')}
               </Typography>
               <PhoneVerifiedBadge verifiedAt={student.phoneVerifiedAt} />
+              <SignInLinkButton phones={[student.phone, student.alternatePhone]} />
             </Stack>
             {latest && (
               <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>

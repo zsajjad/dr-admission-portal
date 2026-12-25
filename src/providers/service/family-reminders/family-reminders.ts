@@ -25,6 +25,8 @@ import type {
   ChatFamilyReminderResponseDto,
   FamilyRemindersControllerFindAllParams,
   FamilyRemindersControllerReturningParams,
+  FamilySignInLinkDto,
+  FamilySignInLinkResponseDto,
   ListFamilyRemindersResponseDto,
   ListReturningStudentsResponseDto,
   SendFamilyRemindersDto,
@@ -454,4 +456,81 @@ export const useFamilyRemindersControllerChat = <TError = void, TContext = unkno
   TContext
 > => {
   return useMutation(getFamilyRemindersControllerChatMutationOptions(options), queryClient);
+};
+/**
+ * For any Pakistani mobile, on a list or not, with students on record or not. Whoever opens the link is signed in as that number with no code, so it goes only to that number. Not a reminder: nothing is saved against the spacing or the cap. 400 INVALID_PHONE, SITE_URL_NOT_SET. 404 NO_SESSION.
+ * @summary A personal sign-in link for one number, for staff to paste into a chat the parent started
+ */
+export const familyRemindersControllerSignInLink = (familySignInLinkDto: FamilySignInLinkDto, signal?: AbortSignal) => {
+  return service<FamilySignInLinkResponseDto>({
+    url: `/admin/family-reminders/sign-in-link`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: familySignInLinkDto,
+    signal,
+  });
+};
+
+export const getFamilyRemindersControllerSignInLinkMutationKey = () => ['familyRemindersControllerSignInLink'] as const;
+
+export const getFamilyRemindersControllerSignInLinkMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>,
+    TError,
+    FamilyRemindersControllerSignInLinkMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>,
+  TError,
+  FamilyRemindersControllerSignInLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFamilyRemindersControllerSignInLinkMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>,
+    FamilyRemindersControllerSignInLinkMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return familyRemindersControllerSignInLink(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FamilyRemindersControllerSignInLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>
+>;
+export type FamilyRemindersControllerSignInLinkMutationBody = FamilySignInLinkDto;
+export type FamilyRemindersControllerSignInLinkMutationError = void;
+export type FamilyRemindersControllerSignInLinkMutationVariables = { data: FamilySignInLinkDto };
+
+/**
+ * For any Pakistani mobile, on a list or not, with students on record or not. Whoever opens the link is signed in as that number with no code, so it goes only to that number. Not a reminder: nothing is saved against the spacing or the cap. 400 INVALID_PHONE, SITE_URL_NOT_SET. 404 NO_SESSION.
+ * @summary A personal sign-in link for one number, for staff to paste into a chat the parent started
+ */
+export const useFamilyRemindersControllerSignInLink = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>,
+      TError,
+      FamilyRemindersControllerSignInLinkMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof familyRemindersControllerSignInLink>>,
+  TError,
+  FamilyRemindersControllerSignInLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getFamilyRemindersControllerSignInLinkMutationOptions(options), queryClient);
 };

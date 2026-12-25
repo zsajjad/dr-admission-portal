@@ -5984,6 +5984,26 @@ export interface ChatFamilyReminderResponseDto {
   data: FamilyReminderChatEntity;
 }
 
+export interface FamilySignInLinkDto {
+  /** A Pakistani mobile in any usual form: 0300-1234567, 3001234567, +92 300 1234567 */
+  phone: string;
+}
+
+export interface FamilySignInLinkEntity {
+  /** The number the link signs in, as its last 10 digits, e.g. 3001234567 */
+  phone: string;
+  /** The link. Whoever opens it is signed in as that number, with no code */
+  link: string;
+  /** When the link stops working */
+  expiresAt: string;
+}
+
+export interface FamilySignInLinkResponseDto {
+  /** Message of the action */
+  message: string;
+  data: FamilySignInLinkEntity;
+}
+
 export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole];
 
 export const StaffRole = {
